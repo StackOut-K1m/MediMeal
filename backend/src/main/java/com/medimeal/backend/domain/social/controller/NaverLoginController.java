@@ -115,7 +115,7 @@ public class NaverLoginController {
 
 			socialAccountService.upsertSocialAccount(PROVIDER, userId, socialProfile);
 
-			return redirectWithLogin(nickname, email, state, alreadyJoined);
+			return redirectWithLogin(nickname, email);
 		} catch (RestClientException exception) {
 			exception.printStackTrace();
 			return redirectWithMessage("네이버 서버와 통신하는 중 문제가 발생했습니다. Client ID, Client Secret, Callback URL을 확인해주세요.");
@@ -183,7 +183,7 @@ public class NaverLoginController {
 			+ "&naverName=" + encode(name);
 	}
 
-	private String redirectWithLogin(String name, String email, String state, boolean alreadyJoined) {
+	private String redirectWithLogin(String name, String email) {
 		String message = name + "님, 네이버 로그인이 완료되었습니다.";
 
 		String redirectUri = frontendHomeUri

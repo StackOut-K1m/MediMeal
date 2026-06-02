@@ -101,7 +101,7 @@ public class KakaoLoginController {
 				return redirectWithSignupComplete("카카오");
 			}
 
-			return redirectWithLogin(nickname, email, state, alreadyJoined);
+			return redirectWithLogin(nickname, email);
 		} catch (RestClientException exception) {
 			exception.printStackTrace();
 			return redirectWithMessage("카카오 서버와 통신하는 중 문제가 발생했습니다. REST API 키와 리다이렉트 URI를 확인해주세요.");
@@ -149,7 +149,7 @@ public class KakaoLoginController {
 		return "redirect:" + frontendLoginUri + "?signupComplete=" + encode(providerName);
 	}
 
-	private String redirectWithLogin(String name, String email, String state, boolean alreadyJoined) {
+	private String redirectWithLogin(String name, String email) {
 		String message = name + "님, 카카오 로그인이 완료되었습니다.";
 
 		String redirectUri = frontendHomeUri
