@@ -1,0 +1,151 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------------< com.medimeal:backend >------------------------
+[INFO] Building backend 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:4.0.6:run (default-cli) > test-compile @ backend >>>
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ backend ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ backend ---
+[INFO] skip non existing resourceDirectory C:\Users\jk007\OneDrive\바탕 화면\원본\medimeal_final_gwangju_02_kl-master\backend\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] <<< spring-boot:4.0.6:run (default-cli) < test-compile @ backend <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:4.0.6:run (default-cli) @ backend ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.6)
+
+2026-06-02T14:10:36.469+09:00  INFO 19612 --- [backend] [  restartedMain] c.medimeal.backend.BackendApplication    : Starting BackendApplication using Java 21.0.8 with PID 19612 (C:\Users\jk007\OneDrive\바탕 화면\원본\medimeal_final_gwangju_02_kl-master\backend\target\classes started by jk007 in C:\Users\jk007\OneDrive\바탕 화면\원본\medimeal_final_gwangju_02_kl-master\backend)
+2026-06-02T14:10:36.472+09:00  INFO 19612 --- [backend] [  restartedMain] c.medimeal.backend.BackendApplication    : No active profile set, falling back to 1 default profile: "default"
+2026-06-02T14:10:36.529+09:00  INFO 19612 --- [backend] [  restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2026-06-02T14:10:36.530+09:00  INFO 19612 --- [backend] [  restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2026-06-02T14:10:37.497+09:00  INFO 19612 --- [backend] [  restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-06-02T14:10:37.512+09:00  INFO 19612 --- [backend] [  restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-06-02T14:10:37.512+09:00  INFO 19612 --- [backend] [  restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.21]
+2026-06-02T14:10:37.549+09:00  INFO 19612 --- [backend] [  restartedMain] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1017 ms
+2026-06-02T14:10:38.356+09:00  INFO 19612 --- [backend] [  restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-06-02T14:10:38.362+09:00  INFO 19612 --- [backend] [  restartedMain] c.medimeal.backend.BackendApplication    : Started BackendApplication in 2.343 seconds (process running for 2.763)
+2026-06-02T14:10:57.134+09:00  INFO 19612 --- [backend] [   File Watcher] rtingClassPathChangeChangedEventListener : Restarting due to 5 class path changes (0 additions, 0 deletions, 5 modifications)
+2026-06-02T14:10:57.140+09:00  INFO 19612 --- [backend] [       Thread-1] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-06-02T14:10:57.147+09:00  INFO 19612 --- [backend] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.6)
+
+2026-06-02T14:10:57.252+09:00  INFO 19612 --- [backend] [  restartedMain] c.medimeal.backend.BackendApplication    : Starting BackendApplication using Java 21.0.8 with PID 19612 (C:\Users\jk007\OneDrive\바탕 화면\원본\medimeal_final_gwangju_02_kl-master\backend\target\classes started by jk007 in C:\Users\jk007\OneDrive\바탕 화면\원본\medimeal_final_gwangju_02_kl-master\backend)
+2026-06-02T14:10:57.253+09:00  INFO 19612 --- [backend] [  restartedMain] c.medimeal.backend.BackendApplication    : No active profile set, falling back to 1 default profile: "default"
+2026-06-02T14:10:57.443+09:00  INFO 19612 --- [backend] [  restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-06-02T14:10:57.445+09:00  INFO 19612 --- [backend] [  restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-06-02T14:10:57.445+09:00  INFO 19612 --- [backend] [  restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.21]
+2026-06-02T14:10:57.466+09:00  INFO 19612 --- [backend] [  restartedMain] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 211 ms
+2026-06-02T14:10:57.629+09:00  INFO 19612 --- [backend] [  restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-06-02T14:10:57.634+09:00  INFO 19612 --- [backend] [  restartedMain] c.medimeal.backend.BackendApplication    : Started BackendApplication in 0.407 seconds (process running for 22.035)
+2026-06-02T14:10:57.635+09:00  INFO 19612 --- [backend] [  restartedMain] .ConditionEvaluationDeltaLoggingListener : Condition evaluation unchanged
+2026-06-02T14:10:59.060+09:00  INFO 19612 --- [backend] [   File Watcher] rtingClassPathChangeChangedEventListener : Restarting due to 6 class path changes (0 additions, 0 deletions, 6 modifications)
+2026-06-02T14:10:59.064+09:00  INFO 19612 --- [backend] [       Thread-5] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-06-02T14:10:59.069+09:00  INFO 19612 --- [backend] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.6)
+
+2026-06-02T14:10:59.145+09:00  INFO 19612 --- [backend] [  restartedMain] c.medimeal.backend.BackendApplication    : Starting BackendApplication using Java 21.0.8 with PID 19612 (C:\Users\jk007\OneDrive\바탕 화면\원본\medimeal_final_gwangju_02_kl-master\backend\target\classes started by jk007 in C:\Users\jk007\OneDrive\바탕 화면\원본\medimeal_final_gwangju_02_kl-master\backend)
+2026-06-02T14:10:59.146+09:00  INFO 19612 --- [backend] [  restartedMain] c.medimeal.backend.BackendApplication    : No active profile set, falling back to 1 default profile: "default"
+2026-06-02T14:10:59.312+09:00  INFO 19612 --- [backend] [  restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-06-02T14:10:59.314+09:00  INFO 19612 --- [backend] [  restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-06-02T14:10:59.315+09:00  INFO 19612 --- [backend] [  restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.21]
+2026-06-02T14:10:59.324+09:00  INFO 19612 --- [backend] [  restartedMain] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 174 ms
+2026-06-02T14:10:59.433+09:00  INFO 19612 --- [backend] [  restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-06-02T14:10:59.437+09:00  INFO 19612 --- [backend] [  restartedMain] c.medimeal.backend.BackendApplication    : Started BackendApplication in 0.312 seconds (process running for 23.837)
+2026-06-02T14:10:59.439+09:00  INFO 19612 --- [backend] [  restartedMain] .ConditionEvaluationDeltaLoggingListener : Condition evaluation unchanged
+2026-06-02T14:11:14.262+09:00  INFO 19612 --- [backend] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-06-02T14:11:14.265+09:00  INFO 19612 --- [backend] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-06-02T14:11:14.266+09:00  INFO 19612 --- [backend] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-06-02T14:11:56.833+09:00  INFO 19612 --- [backend] [   File Watcher] rtingClassPathChangeChangedEventListener : Restarting due to 20 class path changes (0 additions, 0 deletions, 20 modifications)
+2026-06-02T14:11:56.836+09:00  INFO 19612 --- [backend] [       Thread-9] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-06-02T14:11:56.844+09:00  INFO 19612 --- [backend] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.6)
+
+2026-06-02T14:11:56.923+09:00  INFO 19612 --- [backend] [  restartedMain] c.medimeal.backend.BackendApplication    : Starting BackendApplication using Java 21.0.8 with PID 19612 (C:\Users\jk007\OneDrive\바탕 화면\원본\medimeal_final_gwangju_02_kl-master\backend\target\classes started by jk007 in C:\Users\jk007\OneDrive\바탕 화면\원본\medimeal_final_gwangju_02_kl-master\backend)
+2026-06-02T14:11:56.924+09:00  INFO 19612 --- [backend] [  restartedMain] c.medimeal.backend.BackendApplication    : No active profile set, falling back to 1 default profile: "default"
+2026-06-02T14:11:57.194+09:00  INFO 19612 --- [backend] [  restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-06-02T14:11:57.197+09:00  INFO 19612 --- [backend] [  restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-06-02T14:11:57.198+09:00  INFO 19612 --- [backend] [  restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.21]
+2026-06-02T14:11:57.218+09:00  INFO 19612 --- [backend] [  restartedMain] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 292 ms
+2026-06-02T14:11:57.349+09:00  INFO 19612 --- [backend] [  restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-06-02T14:11:57.352+09:00  INFO 19612 --- [backend] [  restartedMain] c.medimeal.backend.BackendApplication    : Started BackendApplication in 0.464 seconds (process running for 81.753)
+2026-06-02T14:11:57.353+09:00  INFO 19612 --- [backend] [  restartedMain] .ConditionEvaluationDeltaLoggingListener : Condition evaluation unchanged
+2026-06-02T14:12:03.299+09:00  INFO 19612 --- [backend] [   File Watcher] rtingClassPathChangeChangedEventListener : Restarting due to 20 class path changes (0 additions, 0 deletions, 20 modifications)
+2026-06-02T14:12:03.302+09:00  INFO 19612 --- [backend] [      Thread-13] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-06-02T14:12:03.308+09:00  INFO 19612 --- [backend] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.6)
+
+2026-06-02T14:12:03.388+09:00  INFO 19612 --- [backend] [  restartedMain] c.medimeal.backend.BackendApplication    : Starting BackendApplication using Java 21.0.8 with PID 19612 (C:\Users\jk007\OneDrive\바탕 화면\원본\medimeal_final_gwangju_02_kl-master\backend\target\classes started by jk007 in C:\Users\jk007\OneDrive\바탕 화면\원본\medimeal_final_gwangju_02_kl-master\backend)
+2026-06-02T14:12:03.389+09:00  INFO 19612 --- [backend] [  restartedMain] c.medimeal.backend.BackendApplication    : No active profile set, falling back to 1 default profile: "default"
+2026-06-02T14:12:03.597+09:00  INFO 19612 --- [backend] [  restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-06-02T14:12:03.600+09:00  INFO 19612 --- [backend] [  restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-06-02T14:12:03.600+09:00  INFO 19612 --- [backend] [  restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.21]
+2026-06-02T14:12:03.615+09:00  INFO 19612 --- [backend] [  restartedMain] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 224 ms
+2026-06-02T14:12:03.734+09:00  INFO 19612 --- [backend] [  restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-06-02T14:12:03.738+09:00  INFO 19612 --- [backend] [  restartedMain] c.medimeal.backend.BackendApplication    : Started BackendApplication in 0.379 seconds (process running for 88.14)
+2026-06-02T14:12:03.740+09:00  INFO 19612 --- [backend] [  restartedMain] .ConditionEvaluationDeltaLoggingListener : Condition evaluation unchanged
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  03:17 min
+[INFO] Finished at: 2026-06-02T14:13:51+09:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:4.0.6:run (default-cli) on project backend: Process terminated with exit code: -1 -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException

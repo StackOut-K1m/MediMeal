@@ -1,0 +1,1 @@
+INDEX VERSION 1.4+C:\Users\SSAFY\Desktop\medimeal\.metadata\.plugins\org.eclipse.wst.jsdt.core\indexes
