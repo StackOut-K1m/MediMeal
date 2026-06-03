@@ -10,6 +10,10 @@ CREATE DATABASE IF NOT EXISTS medimeal
 
 USE medimeal;
 
+DROP TABLE IF EXISTS social_accounts;
+DROP TABLE IF EXISTS user_profiles;
+DROP TABLE IF EXISTS users;
+
 -- ------------------------------------------------------------
 -- 1. users  (사이트 계정 + 소셜 공통 사용자 테이블)
 -- ------------------------------------------------------------
@@ -58,3 +62,12 @@ CREATE TABLE IF NOT EXISTS social_accounts (
   UNIQUE KEY uq_social (provider, provider_user_id),
   CONSTRAINT fk_social_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+select *
+from users;
+
+select *
+from social_accounts;
+
+select *
+from user_profiles;
