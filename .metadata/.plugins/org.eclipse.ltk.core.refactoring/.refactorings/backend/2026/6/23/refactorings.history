@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring accessors="true" comment="Delete element from project &apos;backend&apos;&#x0D;&#x0A;- Original project: &apos;backend&apos;&#x0D;&#x0A;- Original element: &apos;backend/src/main/java/com.medimeal.backend.global&apos;&#x0D;&#x0A;- Delete subpackages" description="Delete element" element1="/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.medimeal.backend.global.exception" element2="/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.medimeal.backend.global.config" element3="/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.medimeal.backend.global" elements="3" flags="589830" id="org.eclipse.jdt.ui.delete" resources="0" stamp="1780486007983" subPackages="true" version="1.0"/>
+</session>

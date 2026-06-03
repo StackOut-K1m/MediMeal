@@ -72,10 +72,6 @@ domain/
     dao/          UserDao.java                    — users 테이블
                   UserProfilesDao.java            — user_profiles 테이블 upsert
     dto/          UserProfileResponse, UpdateProfileRequest
-global/
-  health/
-    controller/   HealthRestController.java       — /api/health
-    service/      HealthService.java
 ```
 
 ### 프론트엔드 구조
