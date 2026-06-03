@@ -14,6 +14,13 @@ export function logout() {
   localStorage.removeItem('medimealCurrentUser')
 }
 
+export function updateName(name) {
+  if (currentUser.value) {
+    currentUser.value = { ...currentUser.value, name }
+    localStorage.setItem('medimealCurrentUser', JSON.stringify(currentUser.value))
+  }
+}
+
 export function providerLabel(provider) {
   if (provider === 'KAKAO') {
     return '카카오'

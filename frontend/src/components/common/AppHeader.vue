@@ -6,7 +6,7 @@
     </RouterLink>
     <nav class="site-nav">
       <template v-if="currentUser">
-        <span class="user-name">{{ currentUser.name }}님</span>
+        <RouterLink class="nav-profile" to="/profile">{{ currentUser.name }}님</RouterLink>
         <button class="logout-button" type="button" @click="handleLogout">로그아웃</button>
       </template>
       <template v-else>
@@ -29,3 +29,14 @@ function handleLogout() {
   router.push('/')
 }
 </script>
+
+<style scoped>
+.nav-profile {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+}
+.nav-profile:hover {
+  text-decoration: underline;
+}
+</style>

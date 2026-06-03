@@ -25,7 +25,27 @@ CREATE TABLE IF NOT EXISTS users (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
--- 2. social_accounts  (카카오·네이버·구글 연동 정보)
+-- 2. user_profiles  (선택적 프로필 정보 — users와 1:1)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS user_profiles (
+  id             BIGINT        NOT NULL,                        -- users.id 와 동일 (PK + FK)
+  nickname       VARCHAR(50)            DEFAULT NULL,
+  phone          VARCHAR(20)            DEFAULT NULL,
+  birth_date     DATE                   DEFAULT NULL,
+  gender         VARCHAR(10)            DEFAULT NULL,           -- MALE | FEMALE | OTHER
+  height         DECIMAL(5,2)           DEFAULT NULL,           -- cm
+  weight         DECIMAL(5,2)           DEFAULT NULL,           -- kg
+  activity_level VARCHAR(20)            DEFAULT NULL,           -- LOW | NORMAL | HIGH | VERY_HIGH
+  health_goal    VARCHAR(20)            DEFAULT NULL,           -- DIET | MAINTAIN | MUSCLE
+  allergy        TEXT                   DEFAULT NULL,
+  contact_email  VARCHAR(255)           DEFAULT NULL,           -- 비밀번호 찾기·알림용 이메일
+  updated_at     DATETIME               DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT fk_profile_user FOREIGN KEY (id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- 3. social_accounts  (카카오·네이버·구글 연동 정보)
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS social_accounts (
   id               BIGINT       NOT NULL AUTO_INCREMENT,

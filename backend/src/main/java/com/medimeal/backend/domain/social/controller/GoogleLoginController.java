@@ -106,7 +106,7 @@ public class GoogleLoginController {
 				return redirectWithSignupComplete("구글");
 			}
 
-			return redirectWithLogin(nickname, email);
+			return redirectWithLogin(nickname, email, userId);
 		} catch (RestClientException exception) {
 			exception.printStackTrace();
 			return redirectWithMessage("구글 서버와 통신하는 중 문제가 발생했습니다. Client ID, Client Secret, Callback URL을 확인해주세요.");
@@ -151,13 +151,14 @@ public class GoogleLoginController {
 		return "redirect:" + frontendLoginUri + "?signupComplete=" + encode(providerName);
 	}
 
-	private String redirectWithLogin(String name, String email) {
+	private String redirectWithLogin(String name, String email, long userId) {
 		String message = name + "님, 구글 로그인이 완료되었습니다.";
 
 		String redirectUri = frontendHomeUri
 			+ "?login=success"
 			+ "&provider=GOOGLE"
 			+ "&name=" + encode(name)
+			+ "&userId=" + userId
 			+ "&message=" + encode(message);
 
 		if (email != null && !email.isBlank()) {

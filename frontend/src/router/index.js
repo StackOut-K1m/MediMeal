@@ -2,6 +2,9 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import HomeView from '../views/HomeView.vue'
 import LoginView from '../views/LoginView.vue'
+import ProfileView from '../views/ProfileView.vue'
+import ProfileEditView from '../views/ProfileEditView.vue'
+import { currentUser } from '../composables/useAuth.js'
 
 const routes = [
   {
@@ -13,6 +16,22 @@ const routes = [
     path: '/login',
     name: 'login',
     component: LoginView,
+  },
+  {
+    path: '/profile',
+    name: 'profile',
+    component: ProfileView,
+    beforeEnter: (_to, _from, next) => {
+      currentUser.value ? next() : next('/login')
+    },
+  },
+  {
+    path: '/profile/edit',
+    name: 'profile-edit',
+    component: ProfileEditView,
+    beforeEnter: (_to, _from, next) => {
+      currentUser.value ? next() : next('/login')
+    },
   },
   {
     path: '/:pathMatch(.*)*',

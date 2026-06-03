@@ -9,6 +9,8 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
+import com.medimeal.backend.domain.user.dto.UserProfileResponse;
+
 @Repository
 public class UserDao {
 
@@ -76,6 +78,78 @@ public class UserDao {
 			profileImageUrl,
 			userId
 		);
+	}
+
+	public UserProfileResponse findProfileByEmail(String email) {
+		String sql = """
+			SELECT u.id, u.name, u.email, u.profile_image_url,
+			       up.nickname, up.phone, up.birth_date, up.gender,
+			       up.height, up.weight, up.activity_level, up.health_goal, up.allergy,
+			       up.contact_email,
+			       COALESCE(sa.provider, 'LOCAL') AS provider
+			FROM users u
+			LEFT JOIN user_profiles up ON up.id = u.id
+			LEFT JOIN social_accounts sa ON sa.user_id = u.id
+			WHERE u.email = ?
+			LIMIT 1
+			""";
+		return jdbcTemplate.queryForObject(sql, (rs, rowNum) -> new UserProfileResponse(
+			rs.getLong("id"),
+			rs.getString("name"),
+			rs.getString("nickname"),
+			rs.getString("email"),
+			rs.getString("phone"),
+			rs.getString("profile_image_url"),
+			rs.getString("birth_date"),
+			rs.getString("gender"),
+			rs.getObject("height", Double.class),
+			rs.getObject("weight", Double.class),
+			rs.getString("activity_level"),
+			rs.getString("health_goal"),
+			rs.getString("allergy"),
+			rs.getString("contact_email"),
+			rs.getString("provider")
+		), email);
+	}
+
+	public void updateName(String email, String name) {
+		jdbcTemplate.update("UPDATE users SET name = ? WHERE email = ?", name, email);
+	}
+
+	public void updateNameById(Long id, String name) {
+		jdbcTemplate.update("UPDATE users SET name = ? WHERE id = ?", name, id);
+	}
+
+	public UserProfileResponse findProfileById(Long id) {
+		String sql = """
+			SELECT u.id, u.name, u.email, u.profile_image_url,
+			       up.nickname, up.phone, up.birth_date, up.gender,
+			       up.height, up.weight, up.activity_level, up.health_goal, up.allergy,
+			       up.contact_email,
+			       COALESCE(sa.provider, 'LOCAL') AS provider
+			FROM users u
+			LEFT JOIN user_profiles up ON up.id = u.id
+			LEFT JOIN social_accounts sa ON sa.user_id = u.id
+			WHERE u.id = ?
+			LIMIT 1
+			""";
+		return jdbcTemplate.queryForObject(sql, (rs, rowNum) -> new UserProfileResponse(
+			rs.getLong("id"),
+			rs.getString("name"),
+			rs.getString("nickname"),
+			rs.getString("email"),
+			rs.getString("phone"),
+			rs.getString("profile_image_url"),
+			rs.getString("birth_date"),
+			rs.getString("gender"),
+			rs.getObject("height", Double.class),
+			rs.getObject("weight", Double.class),
+			rs.getString("activity_level"),
+			rs.getString("health_goal"),
+			rs.getString("allergy"),
+			rs.getString("contact_email"),
+			rs.getString("provider")
+		), id);
 	}
 
 	public long insertSocialUser(String email, String name, String profileImageUrl) {

@@ -106,16 +106,14 @@ public class NaverLoginController {
 				return redirectWithMessage("가입되지 않은 네이버 계정입니다. 회원가입을 먼저 진행해주세요.");
 			}
 
-			if (signupFlow) {
-				String tokenId = pendingSignupService.save(socialProfile);
-				return redirectWithSignupConfirm(tokenId, nickname);
-			}
-
 			long userId = socialAccountService.findOrCreateUser(PROVIDER, socialProfile);
-
 			socialAccountService.upsertSocialAccount(PROVIDER, userId, socialProfile);
 
-			return redirectWithLogin(nickname, email);
+			if (signupFlow) {
+				return redirectWithSignupComplete();
+			}
+
+			return redirectWithLogin(nickname, email, userId);
 		} catch (RestClientException exception) {
 			exception.printStackTrace();
 			return redirectWithMessage("네이버 서버와 통신하는 중 문제가 발생했습니다. Client ID, Client Secret, Callback URL을 확인해주세요.");
@@ -177,19 +175,18 @@ public class NaverLoginController {
 		return "redirect:" + frontendLoginUri + "?naver=" + encode(message);
 	}
 
-	private String redirectWithSignupConfirm(String token, String name) {
-		return "redirect:" + frontendLoginUri
-			+ "?naverSignupToken=" + encode(token)
-			+ "&naverName=" + encode(name);
+	private String redirectWithSignupComplete() {
+		return "redirect:" + frontendLoginUri + "?signupComplete=" + encode("네이버");
 	}
 
-	private String redirectWithLogin(String name, String email) {
+	private String redirectWithLogin(String name, String email, long userId) {
 		String message = name + "님, 네이버 로그인이 완료되었습니다.";
 
 		String redirectUri = frontendHomeUri
 			+ "?login=success"
 			+ "&provider=NAVER"
 			+ "&name=" + encode(name)
+			+ "&userId=" + userId
 			+ "&message=" + encode(message);
 
 		if (email != null && !email.isBlank()) {

@@ -215,9 +215,10 @@ async function login() {
     authMessage.value = result.message
     if (result.authenticated === 'true') {
       setCurrentUser({
-        name: result.name,
-        email: result.email,
+        name:     result.name,
+        email:    result.email,
         provider: result.provider,
+        userId:   result.userId ? Number(result.userId) : null,
       })
       homeMessage.value = result.message
       router.push('/')

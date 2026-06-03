@@ -1,0 +1,141 @@
+# CLAUDE.md
+
+이 파일은 Claude Code(claude.ai/code)가 이 레포지토리에서 작업할 때 참고하는 가이드입니다.
+
+## 프로젝트 개요
+
+MediMeal은 개인 건강 루틴 관리 플랫폼(식단·약·건강 기록)입니다.
+- **구현 완료**: 회원 인증(사이트 + 카카오/네이버/구글 OAuth), 내 정보 조회/수정, 서버·DB 상태 확인
+- **예정**: 비밀번호 찾기(이메일 발송), 식단 기록, 약 복용 관리, 챗봇
+
+## 실행 명령어
+
+### 백엔드 (Spring Boot + Maven)
+
+```powershell
+cd backend
+.\mvnw spring-boot:run        # 개발 서버 실행 (:8080)
+.\mvnw clean test             # 전체 테스트 실행
+.\mvnw clean package          # JAR 빌드
+```
+
+### 프론트엔드 (Vue 3 + Vite)
+
+```powershell
+cd frontend
+npm install                   # 의존성 설치
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned  # npm이 안 될 경우
+npm run dev                   # 개발 서버 실행 (:5173, /api → :8080 프록시)
+npm run build                 # 프로덕션 빌드
+```
+
+### 실행 순서
+
+백엔드(`:8080`)를 먼저 실행한 후 프론트엔드(`:5173`)를 실행합니다.
+
+## 아키텍처
+
+### 기술 스택
+
+- **프론트엔드**: Vue 3 (Composition API), Vue Router, Axios, Vite — **TypeScript 미사용, 순수 JavaScript**
+- **백엔드**: Spring Boot, Java 21, **Spring JDBC (JPA/MyBatis/ORM 미사용)**
+- **데이터베이스**: MySQL (`medimeal` DB, 접속 정보: `ssafy`/`ssafy`)
+
+### 데이터 흐름
+
+```
+브라우저 (Vue SPA)
+  → /api/* (Vite 프록시) → Spring Boot @RestController
+  → 서비스 레이어 → DAO (JDBC) → MySQL
+```
+
+### 백엔드 도메인 구조
+
+`backend/src/main/java/com/medimeal/backend/`
+
+```
+domain/
+  auth/
+    controller/   AuthRestController.java        — 회원가입·로그인 (응답에 userId 포함)
+    dto/          LoginRequest, SignupRequest
+    service/      AuthService.java
+  social/
+    controller/   KakaoLoginController            — 리다이렉트 URL에 userId 포함
+                  NaverLoginController            — 회원가입 확인 단계 없음 (카카오와 동일)
+                  GoogleLoginController
+    dao/          SocialAccountDao.java
+    dto/          SocialUserProfile.java
+    service/      SocialAccountService.java, NaverPendingSignupService.java
+  user/
+    controller/   UserController.java             — GET/PUT /api/user/me (userId 기반)
+    service/      UserService.java
+    dao/          UserDao.java                    — users 테이블
+                  UserProfilesDao.java            — user_profiles 테이블 upsert
+    dto/          UserProfileResponse, UpdateProfileRequest
+global/
+  health/
+    controller/   HealthRestController.java       — /api/health
+    service/      HealthService.java
+```
+
+### 프론트엔드 구조
+
+`frontend/src/`
+
+```
+router/index.js               — 라우트: / · /login · /profile · /profile/edit (비로그인 가드)
+composables/
+  useAuth.js                  — 모듈 싱글턴: currentUser(userId 포함), setCurrentUser, logout, updateName
+  useProfile.js               — 모듈 싱글턴: profile, fetchProfile(userId), saveProfile(userId, data)
+api/
+  authApi.js                  — /api/auth/* (fetch 기반)
+  userApi.js                  — /api/user/me (axios 기반)
+views/
+  HomeView.vue                — OAuth 리다이렉트 쿼리 파싱 → localStorage 저장
+  LoginView.vue               — 사이트 로그인/회원가입 + 소셜 버튼
+  ProfileView.vue             — 내 정보 조회 (섹션별 카드 레이아웃)
+  ProfileEditView.vue         — 내 정보 수정 페이지 (/profile/edit)
+components/
+  common/                     — AppHeader.vue (헤더 이름 클릭 → /profile), AppFooter.vue
+  profile/
+    ProfileCard.vue           — 아바타·이름·provider 뱃지 (provider별 색상)
+    ProfileEditForm.vue       — 전체 프로필 수정 폼 (props + emit)
+```
+
+### 인증 흐름
+
+- **사이트 로그인**: `POST /api/auth/login` → 응답에 `userId` 포함 → `localStorage`에 `{name, email, provider, userId}` 저장
+- **소셜 로그인**: 백엔드 OAuth 처리 → `/?login=success&userId=...&provider=...&name=...` 리다이렉트 → `HomeView`가 파싱 후 `localStorage` 저장
+- **식별자 원칙**: 프로필 API는 email 대신 `userId` 사용 (카카오 등 email null 계정 대응)
+
+### 데이터베이스 테이블
+
+```
+users             — id, email(nullable), password(nullable), name, profile_image_url, created_at
+user_profiles     — id(FK→users.id), nickname, phone, birth_date, gender, height, weight,
+                    activity_level, health_goal, allergy, contact_email, updated_at
+social_accounts   — id, user_id(FK), provider, provider_user_id, email, created_at
+```
+
+- `user_profiles`는 첫 수정 저장 시 INSERT, 이후 UPDATE (`ON DUPLICATE KEY UPDATE`)
+- `contact_email`: 비밀번호 찾기·알림용. 사이트 계정은 `users.email` 기본값 자동 설정, 소셜 계정은 직접 입력
+- OAuth 클라이언트 ID/시크릿: `backend/src/main/resources/application.properties`에 저장
+
+### 주요 API 엔드포인트
+
+| Method | URL | 설명 |
+|---|---|---|
+| POST | `/api/auth/signup` | 회원가입 |
+| POST | `/api/auth/login` | 로그인 (응답: userId 포함) |
+| POST | `/api/auth/logout` | 로그아웃 |
+| GET | `/api/user/me?userId=` | 프로필 조회 |
+| PUT | `/api/user/me` | 프로필 수정 (body: userId) |
+| GET | `/api/health` | 서버·DB 상태 확인 |
+
+## 코드 수정 규칙
+
+- 요청받은 내용만 수정한다 — 관련 없는 리팩토링, 이름 변경, 포맷팅, 파일 구조 변경 금지.
+- 수정은 문제 해결에 필요한 최소 범위만.
+- 명시적으로 요청하지 않은 기능 추가, UI 변경, 성능 개선 금지.
+- 대규모 변경이 필요하다고 판단되면 코드 수정 전에 계획과 영향 범위를 먼저 설명한다.
+- 전체 파일 재작성 금지.

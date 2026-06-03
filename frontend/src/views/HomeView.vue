@@ -58,9 +58,10 @@ function syncLoginQuery() {
   }
 
   setCurrentUser({
-    name: route.query.name || '사용자',
-    email: route.query.email || '',
+    name:     route.query.name     || '사용자',
+    email:    route.query.email    || '',
     provider: route.query.provider || 'LOCAL',
+    userId:   route.query.userId   ? Number(route.query.userId) : null,
   })
   homeMessage.value = route.query.message || ''
   router.replace('/')
