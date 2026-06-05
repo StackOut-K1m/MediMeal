@@ -63,6 +63,15 @@ public class UserDao {
 		);
 	}
 
+	public String findPasswordByEmail(String email) {
+		List<String> passwords = jdbcTemplate.query(
+			"SELECT password FROM users WHERE email = ? LIMIT 1",
+			(resultSet, rowNumber) -> resultSet.getString("password"),
+			email
+		);
+		return passwords.isEmpty() ? null : passwords.get(0);
+	}
+
 	public Long findIdByEmail(String email) {
 		if (email == null || email.isBlank()) {
 			return null;

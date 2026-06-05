@@ -3,6 +3,7 @@ package com.medimeal.backend.domain.auth.service;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.medimeal.backend.domain.auth.dto.LoginRequest;
@@ -20,6 +21,7 @@ public class AuthService {
 	private final EmailVerificationService emailVerificationService;
 	private final PasswordResetTokenService passwordResetTokenService;
 	private final PasswordResetEmailService passwordResetEmailService;
+	private final PasswordEncoder passwordEncoder;
 	private final String frontendLoginUri;
 
 	public AuthService(
@@ -29,6 +31,7 @@ public class AuthService {
 		EmailVerificationService emailVerificationService,
 		PasswordResetTokenService passwordResetTokenService,
 		PasswordResetEmailService passwordResetEmailService,
+		PasswordEncoder passwordEncoder,
 		@Value("${frontend.login-uri}") String frontendLoginUri
 	) {
 		this.userDao = userDao;
@@ -37,6 +40,7 @@ public class AuthService {
 		this.emailVerificationService = emailVerificationService;
 		this.passwordResetTokenService = passwordResetTokenService;
 		this.passwordResetEmailService = passwordResetEmailService;
+		this.passwordEncoder = passwordEncoder;
 		this.frontendLoginUri = frontendLoginUri;
 	}
 
@@ -60,7 +64,8 @@ public class AuthService {
 		if (userDao.existsByEmail(pending.email())) {
 			return frontendLoginUri + "?verified=duplicate";
 		}
-		long userId = userDao.insertLocalUser(pending.name(), pending.email(), pending.password());
+		String encodedPassword = passwordEncoder.encode(pending.password());
+		long userId = userDao.insertLocalUser(pending.name(), pending.email(), encodedPassword);
 		userProfilesDao.initContactEmail(userId, pending.email());
 		return frontendLoginUri + "?verified=success";
 	}
@@ -78,12 +83,13 @@ public class AuthService {
 		if (email == null) {
 			return Map.of("success", "false", "message", "링크가 만료되었거나 유효하지 않습니다. 비밀번호 찾기를 다시 시도해주세요.");
 		}
-		userDao.updatePasswordByEmail(email, newPassword);
+		userDao.updatePasswordByEmail(email, passwordEncoder.encode(newPassword));
 		return Map.of("success", "true", "message", "비밀번호가 재설정되었습니다.");
 	}
 
 	public Map<String, String> login(LoginRequest request) {
-		if (!userDao.existsByEmailAndPassword(request.email(), request.password())) {
+		String storedPassword = userDao.findPasswordByEmail(request.email());
+		if (storedPassword == null || !passwordMatches(request.password(), storedPassword, request.email())) {
 			return Map.of(
 				"authenticated", "false",
 				"message", "가입한 이메일과 비밀번호를 확인해주세요."
@@ -100,5 +106,19 @@ public class AuthService {
 			"provider", "LOCAL",
 			"userId", String.valueOf(userId)
 		);
+	}
+
+	// BCrypt 해시면 인코더로 비교하고, 기존 평문이면 일치 시 BCrypt로 자동 마이그레이션
+	private boolean passwordMatches(String rawPassword, String storedPassword, String email) {
+		if (storedPassword.startsWith("$2")) {
+			return passwordEncoder.matches(rawPassword, storedPassword);
+		}
+
+		if (storedPassword.equals(rawPassword)) {
+			userDao.updatePasswordByEmail(email, passwordEncoder.encode(rawPassword));
+			return true;
+		}
+
+		return false;
 	}
 }

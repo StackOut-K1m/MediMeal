@@ -5,7 +5,7 @@
 ## 프로젝트 개요
 
 MediMeal은 개인 건강 루틴 관리 플랫폼(식단·약·건강 기록)입니다.
-- **구현 완료**: 회원 인증(사이트 + 카카오/네이버/구글 OAuth), 내 정보 조회/수정, 서버·DB 상태 확인, 비밀번호 재설정(이메일 링크 방식)
+- **구현 완료**: 회원 인증(사이트 + 카카오/네이버/구글 OAuth), 내 정보 조회/수정, 비밀번호 재설정(이메일 링크 방식)
 - **예정**: 식단 기록, 약 복용 관리, 챗봇
 
 ## 실행 명령어
@@ -38,7 +38,7 @@ npm run build                 # 프로덕션 빌드
 ### 기술 스택
 
 - **프론트엔드**: Vue 3 (Composition API), Vue Router, Axios, Vite — **TypeScript 미사용, 순수 JavaScript**
-- **백엔드**: Spring Boot, Java 21, **Spring JDBC (JPA/MyBatis/ORM 미사용)**
+- **백엔드**: Spring Boot, Java 21, **Spring JDBC (JPA/MyBatis/ORM 미사용)**, Spring Security (세션 기반)
 - **데이터베이스**: MySQL (`medimeal` DB, 접속 정보: `ssafy`/`ssafy`)
 
 ### 데이터 흐름
@@ -59,7 +59,8 @@ domain/
     controller/   AuthRestController.java        — 회원가입·로그인·비밀번호 재설정 (응답에 userId 포함)
     dto/          LoginRequest, SignupRequest
                   ForgotPasswordRequest, ResetPasswordRequest, PasswordResetToken
-    service/      AuthService.java
+    service/      AuthService.java               — 비밀번호 BCrypt 암호화·로그인 검증
+                  CustomUserDetailsService.java   — Spring Security UserDetailsService (email 기반)
                   PasswordResetTokenService.java  — 재설정 토큰 in-memory 관리 (30분 만료)
                   PasswordResetEmailService.java  — 재설정 링크 이메일 발송
   social/
@@ -75,6 +76,8 @@ domain/
     dao/          UserDao.java                    — users 테이블 (insertLocalUser는 생성된 id 반환)
                   UserProfilesDao.java            — user_profiles 테이블 upsert, initContactEmail
     dto/          UserProfileResponse, UpdateProfileRequest
+global/
+  config/         SecurityConfig.java            — SecurityFilterChain, PasswordEncoder(BCrypt)
 ```
 
 ### 프론트엔드 구조
@@ -112,6 +115,15 @@ components/
   - 토큰 유효시간 30분, in-memory 저장
 - **식별자 원칙**: 프로필 API는 email 대신 `userId` 사용 (카카오 등 email null 계정 대응)
 
+### Spring Security (세션 기반, 1단계 골격 적용 완료)
+
+- **비밀번호**: `BCryptPasswordEncoder`로 암호화 저장. 회원가입/비밀번호 재설정 시 암호화
+- **자동 마이그레이션**: 기존 평문 비밀번호는 로그인 성공 시 BCrypt로 자동 재저장 (`AuthService.passwordMatches`)
+- **세션 생성**: `POST /api/auth/login` 성공 시 `SecurityContext`를 세션에 저장 → `JSESSIONID` 쿠키 발급
+- **접근 제어**: 현재는 `anyRequest().permitAll()` (1단계 골격 — 기존 흐름 유지). 엔드포인트별 보호는 다음 단계에서 강화 예정
+- **CSRF**: REST + SPA 구조이므로 비활성화
+- **소셜 로그인 경로**: 커스텀 OAuth(`/oauth2/**`, `/login/oauth2/**`)는 `spring-security-oauth2-client` 미사용으로 충돌 없음 (Spring Security가 점유하지 않음)
+
 ### 데이터베이스 테이블
 
 ```
@@ -137,7 +149,6 @@ social_accounts   — id, user_id(FK), provider, provider_user_id, email, create
 | POST | `/api/auth/reset-password` | 비밀번호 재설정 (body: token, newPassword) |
 | GET | `/api/user/me?userId=` | 프로필 조회 |
 | PUT | `/api/user/me` | 프로필 수정 (body: userId) |
-| GET | `/api/health` | 서버·DB 상태 확인 |
 
 ## 코드 수정 규칙
 
