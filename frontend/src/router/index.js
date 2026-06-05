@@ -6,6 +6,7 @@ import ProfileView from '../views/ProfileView.vue'
 import ProfileEditView from '../views/ProfileEditView.vue'
 import ForgotPasswordView from '../views/ForgotPasswordView.vue'
 import ResetPasswordView from '../views/ResetPasswordView.vue'
+import MedicationTestView from '../views/MedicationTestView.vue'
 import { currentUser } from '../composables/useAuth.js'
 
 const routes = [
@@ -44,6 +45,11 @@ const routes = [
     beforeEnter: (_to, _from, next) => {
       currentUser.value ? next() : next('/login')
     },
+  },
+  {
+    path: '/medications',
+    name: 'medications',
+    component: MedicationTestView,
   },
   {
     path: '/:pathMatch(.*)*',
