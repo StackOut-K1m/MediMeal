@@ -5,8 +5,8 @@
 ## 프로젝트 개요
 
 MediMeal은 개인 건강 루틴 관리 플랫폼(식단·약·건강 기록)입니다.
-- **구현 완료**: 회원 인증(사이트 + 카카오/네이버/구글 OAuth), 내 정보 조회/수정, 서버·DB 상태 확인
-- **예정**: 비밀번호 찾기(이메일 발송), 식단 기록, 약 복용 관리, 챗봇
+- **구현 완료**: 회원 인증(사이트 + 카카오/네이버/구글 OAuth), 내 정보 조회/수정, 서버·DB 상태 확인, 비밀번호 재설정(이메일 링크 방식)
+- **예정**: 식단 기록, 약 복용 관리, 챗봇
 
 ## 실행 명령어
 
@@ -56,9 +56,12 @@ npm run build                 # 프로덕션 빌드
 ```
 domain/
   auth/
-    controller/   AuthRestController.java        — 회원가입·로그인 (응답에 userId 포함)
+    controller/   AuthRestController.java        — 회원가입·로그인·비밀번호 재설정 (응답에 userId 포함)
     dto/          LoginRequest, SignupRequest
+                  ForgotPasswordRequest, ResetPasswordRequest, PasswordResetToken
     service/      AuthService.java
+                  PasswordResetTokenService.java  — 재설정 토큰 in-memory 관리 (30분 만료)
+                  PasswordResetEmailService.java  — 재설정 링크 이메일 발송
   social/
     controller/   KakaoLoginController            — 리다이렉트 URL에 userId 포함
                   NaverLoginController            — 회원가입 확인 단계 없음 (카카오와 동일)
@@ -69,8 +72,8 @@ domain/
   user/
     controller/   UserController.java             — GET/PUT /api/user/me (userId 기반)
     service/      UserService.java
-    dao/          UserDao.java                    — users 테이블
-                  UserProfilesDao.java            — user_profiles 테이블 upsert
+    dao/          UserDao.java                    — users 테이블 (insertLocalUser는 생성된 id 반환)
+                  UserProfilesDao.java            — user_profiles 테이블 upsert, initContactEmail
     dto/          UserProfileResponse, UpdateProfileRequest
 ```
 
@@ -79,16 +82,18 @@ domain/
 `frontend/src/`
 
 ```
-router/index.js               — 라우트: / · /login · /profile · /profile/edit (비로그인 가드)
+router/index.js               — 라우트: / · /login · /forgot-password · /reset-password · /profile · /profile/edit (비로그인 가드)
 composables/
   useAuth.js                  — 모듈 싱글턴: currentUser(userId 포함), setCurrentUser, logout, updateName
   useProfile.js               — 모듈 싱글턴: profile, fetchProfile(userId), saveProfile(userId, data)
 api/
-  authApi.js                  — /api/auth/* (fetch 기반)
+  authApi.js                  — /api/auth/* (fetch 기반), requestPasswordReset, resetPassword 포함
   userApi.js                  — /api/user/me (axios 기반)
 views/
   HomeView.vue                — OAuth 리다이렉트 쿼리 파싱 → localStorage 저장
-  LoginView.vue               — 사이트 로그인/회원가입 + 소셜 버튼
+  LoginView.vue               — 사이트 로그인/회원가입 + 소셜 버튼 + 비밀번호 찾기 링크
+  ForgotPasswordView.vue      — 비밀번호 재설정 요청 (이름+이메일 입력)
+  ResetPasswordView.vue       — 새 비밀번호 입력 (?token= 쿼리 파라미터 사용)
   ProfileView.vue             — 내 정보 조회 (섹션별 카드 레이아웃)
   ProfileEditView.vue         — 내 정보 수정 페이지 (/profile/edit)
 components/
@@ -102,6 +107,9 @@ components/
 
 - **사이트 로그인**: `POST /api/auth/login` → 응답에 `userId` 포함 → `localStorage`에 `{name, email, provider, userId}` 저장
 - **소셜 로그인**: 백엔드 OAuth 처리 → `/?login=success&userId=...&provider=...&name=...` 리다이렉트 → `HomeView`가 파싱 후 `localStorage` 저장
+- **비밀번호 재설정**: `POST /api/auth/forgot-password` (이름+이메일) → 재설정 링크 메일 발송 → `/reset-password?token=` → `POST /api/auth/reset-password` → `/login?passwordReset=success`
+  - 사이트 계정 전용 (소셜 계정은 비밀번호 없음)
+  - 토큰 유효시간 30분, in-memory 저장
 - **식별자 원칙**: 프로필 API는 email 대신 `userId` 사용 (카카오 등 email null 계정 대응)
 
 ### 데이터베이스 테이블
@@ -114,8 +122,9 @@ social_accounts   — id, user_id(FK), provider, provider_user_id, email, create
 ```
 
 - `user_profiles`는 첫 수정 저장 시 INSERT, 이후 UPDATE (`ON DUPLICATE KEY UPDATE`)
-- `contact_email`: 비밀번호 찾기·알림용. 사이트 계정은 `users.email` 기본값 자동 설정, 소셜 계정은 직접 입력
+- `contact_email`: 비밀번호 찾기·알림용. 사이트/네이버/구글 회원가입 시 자동 설정, 카카오는 직접 입력 (이메일 없을 수 있음)
 - OAuth 클라이언트 ID/시크릿: `backend/src/main/resources/application.properties`에 저장
+- `frontend.reset-password-uri`: 비밀번호 재설정 링크 기본 URL (`http://localhost:5173/reset-password`)
 
 ### 주요 API 엔드포인트
 
@@ -124,6 +133,8 @@ social_accounts   — id, user_id(FK), provider, provider_user_id, email, create
 | POST | `/api/auth/signup` | 회원가입 |
 | POST | `/api/auth/login` | 로그인 (응답: userId 포함) |
 | POST | `/api/auth/logout` | 로그아웃 |
+| POST | `/api/auth/forgot-password` | 비밀번호 재설정 요청 (body: name, email) |
+| POST | `/api/auth/reset-password` | 비밀번호 재설정 (body: token, newPassword) |
 | GET | `/api/user/me?userId=` | 프로필 조회 |
 | PUT | `/api/user/me` | 프로필 수정 (body: userId) |
 | GET | `/api/health` | 서버·DB 상태 확인 |
