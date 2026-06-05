@@ -3,8 +3,9 @@ package com.medimeal.backend.domain.social.service;
 import org.springframework.stereotype.Service;
 
 import com.medimeal.backend.domain.social.dao.SocialAccountDao;
-import com.medimeal.backend.domain.user.dao.UserDao;
 import com.medimeal.backend.domain.social.dto.SocialUserProfile;
+import com.medimeal.backend.domain.user.dao.UserDao;
+import com.medimeal.backend.domain.user.dto.UserInsert;
 
 @Service
 public class SocialAccountService {
@@ -23,26 +24,31 @@ public class SocialAccountService {
 
 	// 소셜 계정은 provider_user_id를 우선으로 찾고, 없으면 email로 기존 회원과 연결한다.
 	public long findOrCreateUser(String provider, SocialUserProfile profile) {
-		Long socialUserId = socialAccountDao.findUserId(provider, profile.providerUserId());
+		Long socialUserId = socialAccountDao.findUserId(provider, profile.getProviderUserId());
 		if (socialUserId != null) {
-			userDao.updateSocialUser(socialUserId, profile.email(), profile.nickname(), profile.profileImageUrl());
+			userDao.updateSocialUser(socialUserId, profile.getEmail(), profile.getNickname(), profile.getProfileImageUrl());
 			return socialUserId;
 		}
 
-		Long userId = userDao.findIdByEmail(profile.email());
+		Long userId = userDao.findIdByEmail(profile.getEmail());
 		if (userId != null) {
-			throw new EmailAlreadyExistsException(profile.email());
+			throw new EmailAlreadyExistsException(profile.getEmail());
 		}
 
-		return userDao.insertSocialUser(profile.email(), profile.nickname(), profile.profileImageUrl());
+		UserInsert newUser = new UserInsert();
+		newUser.setEmail(profile.getEmail());
+		newUser.setName(profile.getNickname());
+		newUser.setProfileImageUrl(profile.getProfileImageUrl());
+		userDao.insertSocialUser(newUser);
+		return newUser.getId();
 	}
 
 	public void upsertSocialAccount(String provider, long userId, SocialUserProfile profile) {
-		if (socialAccountDao.exists(provider, profile.providerUserId())) {
-			socialAccountDao.updateEmail(provider, profile.providerUserId(), profile.email());
+		if (socialAccountDao.exists(provider, profile.getProviderUserId())) {
+			socialAccountDao.updateEmail(provider, profile.getProviderUserId(), profile.getEmail());
 			return;
 		}
 
-		socialAccountDao.insert(userId, provider, profile.providerUserId(), profile.email());
+		socialAccountDao.insert(userId, provider, profile.getProviderUserId(), profile.getEmail());
 	}
 }

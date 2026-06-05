@@ -11,14 +11,12 @@ import jakarta.mail.internet.MimeMessage;
 public class PasswordResetEmailService {
 
 	private final JavaMailSender mailSender;
-	private final String resetPasswordUri;
 
-	public PasswordResetEmailService(
-		JavaMailSender mailSender,
-		@Value("${frontend.reset-password-uri}") String resetPasswordUri
-	) {
+	@Value("${frontend.reset-password-uri}")
+	private String resetPasswordUri;
+
+	public PasswordResetEmailService(JavaMailSender mailSender) {
 		this.mailSender = mailSender;
-		this.resetPasswordUri = resetPasswordUri;
 	}
 
 	public void sendResetEmail(String to, String token) {

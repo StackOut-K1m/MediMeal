@@ -27,32 +27,24 @@ public class GoogleLoginController {
 
 	private static final String PROVIDER = "GOOGLE";
 
-	private final RestClient restClient;
+	private final RestClient restClient = RestClient.create();
 	private final SocialAccountService socialAccountService;
 	private final UserProfilesDao userProfilesDao;
-	private final String clientId;
-	private final String clientSecret;
-	private final String redirectUri;
-	private final String frontendLoginUri;
-	private final String frontendHomeUri;
 
-	public GoogleLoginController(
-		SocialAccountService socialAccountService,
-		UserProfilesDao userProfilesDao,
-		@Value("${google.client-id:}") String clientId,
-		@Value("${google.client-secret:}") String clientSecret,
-		@Value("${google.redirect-uri}") String redirectUri,
-		@Value("${frontend.login-uri}") String frontendLoginUri,
-		@Value("${frontend.home-uri}") String frontendHomeUri
-	) {
-		this.restClient = RestClient.create();
+	@Value("${google.client-id:}")
+	private String clientId;
+	@Value("${google.client-secret:}")
+	private String clientSecret;
+	@Value("${google.redirect-uri}")
+	private String redirectUri;
+	@Value("${frontend.login-uri}")
+	private String frontendLoginUri;
+	@Value("${frontend.home-uri}")
+	private String frontendHomeUri;
+
+	public GoogleLoginController(SocialAccountService socialAccountService, UserProfilesDao userProfilesDao) {
 		this.socialAccountService = socialAccountService;
 		this.userProfilesDao = userProfilesDao;
-		this.clientId = clientId;
-		this.clientSecret = clientSecret;
-		this.redirectUri = redirectUri;
-		this.frontendLoginUri = frontendLoginUri;
-		this.frontendHomeUri = frontendHomeUri;
 	}
 
 	@GetMapping("/oauth2/authorization/google")

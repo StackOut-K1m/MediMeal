@@ -38,7 +38,7 @@ npm run build                 # 프로덕션 빌드
 ### 기술 스택
 
 - **프론트엔드**: Vue 3 (Composition API), Vue Router, Axios, Vite — **TypeScript 미사용, 순수 JavaScript**
-- **백엔드**: Spring Boot, Java 21, **Spring JDBC (JPA/MyBatis/ORM 미사용)**, Spring Security (세션 기반)
+- **백엔드**: Spring Boot, Java 21, **MyBatis (XML 매퍼)**, Lombok, Spring Security (세션 기반) — JPA/ORM 미사용
 - **데이터베이스**: MySQL (`medimeal` DB, 접속 정보: `ssafy`/`ssafy`)
 
 ### 데이터 흐름
@@ -46,8 +46,13 @@ npm run build                 # 프로덕션 빌드
 ```
 브라우저 (Vue SPA)
   → /api/* (Vite 프록시) → Spring Boot @RestController
-  → 서비스 레이어 → DAO (JDBC) → MySQL
+  → 서비스 레이어 → DAO (@Mapper 인터페이스) → MyBatis XML 매퍼 → MySQL
 ```
+
+- DAO는 `@Mapper` 인터페이스, SQL은 `resources/mapper/*.xml`에 분리
+- DTO는 Lombok `@Data` 클래스, 서비스·컨트롤러는 `@RequiredArgsConstructor`
+- `map-underscore-to-camel-case=true` (snake_case 컬럼 → camelCase 필드 자동 매핑)
+- INSERT 자동 생성 키는 `useGeneratedKeys`로 회수 (`UserInsert` 파라미터 객체)
 
 ### 백엔드 도메인 구조
 
@@ -73,11 +78,13 @@ domain/
   user/
     controller/   UserController.java             — GET/PUT /api/user/me (userId 기반)
     service/      UserService.java
-    dao/          UserDao.java                    — users 테이블 (insertLocalUser는 생성된 id 반환)
-                  UserProfilesDao.java            — user_profiles 테이블 upsert, initContactEmail
-    dto/          UserProfileResponse, UpdateProfileRequest
+    dao/          UserDao.java                    — @Mapper, users 테이블 (insert는 UserInsert로 생성 id 회수)
+                  UserProfilesDao.java            — @Mapper, user_profiles upsert·initContactEmail
+    dto/          UserProfileResponse, UpdateProfileRequest, UserInsert(생성키용)
 global/
   config/         SecurityConfig.java            — SecurityFilterChain, PasswordEncoder(BCrypt)
+
+resources/mapper/  UserMapper.xml · UserProfilesMapper.xml · SocialAccountMapper.xml
 ```
 
 ### 프론트엔드 구조

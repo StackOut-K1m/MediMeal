@@ -22,9 +22,9 @@ public class PasswordResetTokenService {
 
 	public String validateAndConsume(String token) {
 		PasswordResetToken resetToken = tokens.remove(token);
-		if (resetToken == null || resetToken.expiresAt().isBefore(Instant.now())) {
+		if (resetToken == null || resetToken.getExpiresAt().isBefore(Instant.now())) {
 			return null;
 		}
-		return resetToken.email();
+		return resetToken.getEmail();
 	}
 }

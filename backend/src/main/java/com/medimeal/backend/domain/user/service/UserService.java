@@ -24,14 +24,14 @@ public class UserService {
 
 	public UserProfileResponse updateProfile(UpdateProfileRequest req) {
 		userProfilesDao.upsert(
-			req.userId(),
-			req.nickname(), req.phone(), req.birthDate(),
-			req.gender(), req.height(), req.weight(),
-			req.activityLevel(), req.healthGoal(), req.allergy(), req.contactEmail()
+			req.getUserId(),
+			req.getNickname(), req.getPhone(), req.getBirthDate(),
+			req.getGender(), req.getHeight(), req.getWeight(),
+			req.getActivityLevel(), req.getHealthGoal(), req.getAllergy(), req.getContactEmail()
 		);
-		if (req.name() != null && !req.name().isBlank()) {
-			userDao.updateNameById(req.userId(), req.name());
+		if (req.getName() != null && !req.getName().isBlank()) {
+			userDao.updateNameById(req.getUserId(), req.getName());
 		}
-		return userDao.findProfileById(req.userId());
+		return userDao.findProfileById(req.getUserId());
 	}
 }

@@ -6,8 +6,9 @@ OpenAI Codex가 이 레포지토리에서 작업할 때 참고하는 가이드�
 
 MediMeal — 식단·복약·건강 기록 개인 루틴 관리 플랫폼.
 
-- **기술 스택**: Vue 3 (Composition API, JavaScript), Axios, Spring Boot + Spring JDBC (Java 21), Spring Security (세션 기반), MySQL
-- **TypeScript 미사용** / **MyBatis·JPA·ORM 미사용** — 순수 Spring JDBC
+- **기술 스택**: Vue 3 (Composition API, JavaScript), Axios, Spring Boot + MyBatis(XML 매퍼) + Lombok (Java 21), Spring Security (세션 기반), MySQL
+- **TypeScript 미사용** / **JPA·ORM 미사용** — DAO는 `@Mapper` 인터페이스 + `resources/mapper/*.xml`
+- DTO는 Lombok `@Data`, 서비스·컨트롤러는 `@RequiredArgsConstructor`. `map-underscore-to-camel-case=true`
 - **DB**: `medimeal` (localhost:3306, 계정: `ssafy`/`ssafy`)
 
 ## 백엔드 구조
@@ -29,9 +30,10 @@ domain/social/service/     SocialAccountService.java
 domain/social/dao/         SocialAccountDao.java
 domain/user/controller/    UserController.java             — GET/PUT /api/user/me
 domain/user/service/       UserService.java
-domain/user/dao/           UserDao.java                   — users 테이블 (insertLocalUser는 생성된 id 반환)
-                           UserProfilesDao.java            — user_profiles upsert, initContactEmail
-domain/user/dto/           UserProfileResponse, UpdateProfileRequest
+domain/user/dao/           UserDao.java                   — @Mapper, users 테이블 (insert는 UserInsert로 생성 id 회수)
+                           UserProfilesDao.java            — @Mapper, user_profiles upsert·initContactEmail
+domain/user/dto/           UserProfileResponse, UpdateProfileRequest, UserInsert
+resources/mapper/          UserMapper.xml · UserProfilesMapper.xml · SocialAccountMapper.xml
 global/config/             SecurityConfig.java            — SecurityFilterChain, PasswordEncoder(BCrypt)
 ```
 

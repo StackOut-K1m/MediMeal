@@ -26,29 +26,22 @@ public class KakaoLoginController {
 
 	private static final String PROVIDER = "KAKAO";
 
-	private final RestClient restClient;
+	private final RestClient restClient = RestClient.create();
 	private final SocialAccountService socialAccountService;
-	private final String clientId;
-	private final String clientSecret;
-	private final String redirectUri;
-	private final String frontendLoginUri;
-	private final String frontendHomeUri;
 
-	public KakaoLoginController(
-		SocialAccountService socialAccountService,
-		@Value("${kakao.client-id}") String clientId,
-		@Value("${kakao.client-secret:}") String clientSecret,
-		@Value("${kakao.redirect-uri}") String redirectUri,
-		@Value("${frontend.login-uri}") String frontendLoginUri,
-		@Value("${frontend.home-uri}") String frontendHomeUri
-	) {
-		this.restClient = RestClient.create();
+	@Value("${kakao.client-id}")
+	private String clientId;
+	@Value("${kakao.client-secret:}")
+	private String clientSecret;
+	@Value("${kakao.redirect-uri}")
+	private String redirectUri;
+	@Value("${frontend.login-uri}")
+	private String frontendLoginUri;
+	@Value("${frontend.home-uri}")
+	private String frontendHomeUri;
+
+	public KakaoLoginController(SocialAccountService socialAccountService) {
 		this.socialAccountService = socialAccountService;
-		this.clientId = clientId;
-		this.clientSecret = clientSecret;
-		this.redirectUri = redirectUri;
-		this.frontendLoginUri = frontendLoginUri;
-		this.frontendHomeUri = frontendHomeUri;
 	}
 
 	@GetMapping("/oauth2/authorization/kakao")

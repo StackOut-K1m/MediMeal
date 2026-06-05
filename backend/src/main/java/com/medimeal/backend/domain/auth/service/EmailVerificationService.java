@@ -11,14 +11,12 @@ import jakarta.mail.internet.MimeMessage;
 public class EmailVerificationService {
 
 	private final JavaMailSender mailSender;
-	private final String verifyUri;
 
-	public EmailVerificationService(
-		JavaMailSender mailSender,
-		@Value("${backend.verify-uri}") String verifyUri
-	) {
+	@Value("${backend.verify-uri}")
+	private String verifyUri;
+
+	public EmailVerificationService(JavaMailSender mailSender) {
 		this.mailSender = mailSender;
-		this.verifyUri = verifyUri;
 	}
 
 	public void sendVerificationEmail(String to, String token) {

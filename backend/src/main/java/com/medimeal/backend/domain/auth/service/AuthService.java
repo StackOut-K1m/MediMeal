@@ -11,6 +11,7 @@ import com.medimeal.backend.domain.auth.dto.PendingLocalSignup;
 import com.medimeal.backend.domain.auth.dto.SignupRequest;
 import com.medimeal.backend.domain.user.dao.UserDao;
 import com.medimeal.backend.domain.user.dao.UserProfilesDao;
+import com.medimeal.backend.domain.user.dto.UserInsert;
 
 @Service
 public class AuthService {
@@ -22,7 +23,9 @@ public class AuthService {
 	private final PasswordResetTokenService passwordResetTokenService;
 	private final PasswordResetEmailService passwordResetEmailService;
 	private final PasswordEncoder passwordEncoder;
-	private final String frontendLoginUri;
+
+	@Value("${frontend.login-uri}")
+	private String frontendLoginUri;
 
 	public AuthService(
 		UserDao userDao,
@@ -31,8 +34,7 @@ public class AuthService {
 		EmailVerificationService emailVerificationService,
 		PasswordResetTokenService passwordResetTokenService,
 		PasswordResetEmailService passwordResetEmailService,
-		PasswordEncoder passwordEncoder,
-		@Value("${frontend.login-uri}") String frontendLoginUri
+		PasswordEncoder passwordEncoder
 	) {
 		this.userDao = userDao;
 		this.userProfilesDao = userProfilesDao;
@@ -41,18 +43,17 @@ public class AuthService {
 		this.passwordResetTokenService = passwordResetTokenService;
 		this.passwordResetEmailService = passwordResetEmailService;
 		this.passwordEncoder = passwordEncoder;
-		this.frontendLoginUri = frontendLoginUri;
 	}
 
 	public Map<String, String> signup(SignupRequest request) {
-		if (userDao.existsByEmail(request.email())) {
+		if (userDao.existsByEmail(request.getEmail())) {
 			return Map.of("message", "이미 가입된 이메일입니다.");
 		}
 
 		String token = pendingLocalSignupService.save(
-			new PendingLocalSignup(request.name(), request.email(), request.password())
+			new PendingLocalSignup(request.getName(), request.getEmail(), request.getPassword())
 		);
-		emailVerificationService.sendVerificationEmail(request.email(), token);
+		emailVerificationService.sendVerificationEmail(request.getEmail(), token);
 		return Map.of("message", "인증 메일을 발송했습니다. 메일함을 확인해주세요.");
 	}
 
@@ -61,12 +62,17 @@ public class AuthService {
 		if (pending == null) {
 			return frontendLoginUri + "?verified=expired";
 		}
-		if (userDao.existsByEmail(pending.email())) {
+		if (userDao.existsByEmail(pending.getEmail())) {
 			return frontendLoginUri + "?verified=duplicate";
 		}
-		String encodedPassword = passwordEncoder.encode(pending.password());
-		long userId = userDao.insertLocalUser(pending.name(), pending.email(), encodedPassword);
-		userProfilesDao.initContactEmail(userId, pending.email());
+
+		UserInsert newUser = new UserInsert();
+		newUser.setName(pending.getName());
+		newUser.setEmail(pending.getEmail());
+		newUser.setPassword(passwordEncoder.encode(pending.getPassword()));
+		userDao.insertLocalUser(newUser);
+
+		userProfilesDao.initContactEmail(newUser.getId(), pending.getEmail());
 		return frontendLoginUri + "?verified=success";
 	}
 
@@ -88,21 +94,21 @@ public class AuthService {
 	}
 
 	public Map<String, String> login(LoginRequest request) {
-		String storedPassword = userDao.findPasswordByEmail(request.email());
-		if (storedPassword == null || !passwordMatches(request.password(), storedPassword, request.email())) {
+		String storedPassword = userDao.findPasswordByEmail(request.getEmail());
+		if (storedPassword == null || !passwordMatches(request.getPassword(), storedPassword, request.getEmail())) {
 			return Map.of(
 				"authenticated", "false",
 				"message", "가입한 이메일과 비밀번호를 확인해주세요."
 			);
 		}
 
-		String name = userDao.findNameByEmail(request.email());
-		Long userId = userDao.findIdByEmail(request.email());
+		String name = userDao.findNameByEmail(request.getEmail());
+		Long userId = userDao.findIdByEmail(request.getEmail());
 		return Map.of(
 			"authenticated", "true",
 			"message", name + "님, 환영합니다.",
 			"name", name,
-			"email", request.email(),
+			"email", request.getEmail(),
 			"provider", "LOCAL",
 			"userId", String.valueOf(userId)
 		);

@@ -45,9 +45,25 @@ public class AuthRestController {
 	public Map<String, String> login(@RequestBody LoginRequest request, HttpServletRequest httpRequest) {
 		Map<String, String> result = authService.login(request);
 		if ("true".equals(result.get("authenticated"))) {
-			establishSession(request.email(), httpRequest);
+			establishSession(request.getEmail(), httpRequest);
 		}
 		return result;
+	}
+
+	@GetMapping("/verify")
+	public ResponseEntity<Void> verifyEmail(@RequestParam String token) {
+		String location = authService.verifyEmail(token);
+		return ResponseEntity.status(302).location(URI.create(location)).build();
+	}
+
+	@PostMapping("/forgot-password")
+	public Map<String, String> forgotPassword(@RequestBody ForgotPasswordRequest request) {
+		return authService.requestPasswordReset(request.getName(), request.getEmail());
+	}
+
+	@PostMapping("/reset-password")
+	public Map<String, String> resetPassword(@RequestBody ResetPasswordRequest request) {
+		return authService.resetPassword(request.getToken(), request.getNewPassword());
 	}
 
 	// 로그인 성공 시 SecurityContext를 세션에 저장해 세션 기반 인증 상태를 생성한다.
@@ -61,21 +77,5 @@ public class AuthRestController {
 
 		HttpSession session = httpRequest.getSession(true);
 		session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
-	}
-
-	@GetMapping("/verify")
-	public ResponseEntity<Void> verifyEmail(@RequestParam String token) {
-		String location = authService.verifyEmail(token);
-		return ResponseEntity.status(302).location(URI.create(location)).build();
-	}
-
-	@PostMapping("/forgot-password")
-	public Map<String, String> forgotPassword(@RequestBody ForgotPasswordRequest request) {
-		return authService.requestPasswordReset(request.name(), request.email());
-	}
-
-	@PostMapping("/reset-password")
-	public Map<String, String> resetPassword(@RequestBody ResetPasswordRequest request) {
-		return authService.resetPassword(request.token(), request.newPassword());
 	}
 }

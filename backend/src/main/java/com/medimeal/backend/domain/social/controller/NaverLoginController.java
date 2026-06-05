@@ -31,35 +31,27 @@ public class NaverLoginController {
 
 	private static final String PROVIDER = "NAVER";
 
-	private final RestClient restClient;
+	private final RestClient restClient = RestClient.create();
 	private final SocialAccountService socialAccountService;
 	private final NaverPendingSignupService pendingSignupService;
 	private final UserProfilesDao userProfilesDao;
-	private final String clientId;
-	private final String clientSecret;
-	private final String redirectUri;
-	private final String frontendLoginUri;
-	private final String frontendHomeUri;
 
-	public NaverLoginController(
-		SocialAccountService socialAccountService,
-		NaverPendingSignupService pendingSignupService,
-		UserProfilesDao userProfilesDao,
-		@Value("${naver.client-id:}") String clientId,
-		@Value("${naver.client-secret:}") String clientSecret,
-		@Value("${naver.redirect-uri}") String redirectUri,
-		@Value("${frontend.login-uri}") String frontendLoginUri,
-		@Value("${frontend.home-uri}") String frontendHomeUri
-	) {
-		this.restClient = RestClient.create();
+	@Value("${naver.client-id:}")
+	private String clientId;
+	@Value("${naver.client-secret:}")
+	private String clientSecret;
+	@Value("${naver.redirect-uri}")
+	private String redirectUri;
+	@Value("${frontend.login-uri}")
+	private String frontendLoginUri;
+	@Value("${frontend.home-uri}")
+	private String frontendHomeUri;
+
+	public NaverLoginController(SocialAccountService socialAccountService,
+			NaverPendingSignupService pendingSignupService, UserProfilesDao userProfilesDao) {
 		this.socialAccountService = socialAccountService;
 		this.pendingSignupService = pendingSignupService;
 		this.userProfilesDao = userProfilesDao;
-		this.clientId = clientId;
-		this.clientSecret = clientSecret;
-		this.redirectUri = redirectUri;
-		this.frontendLoginUri = frontendLoginUri;
-		this.frontendHomeUri = frontendHomeUri;
 	}
 
 	@GetMapping("/oauth2/authorization/naver")
@@ -146,15 +138,15 @@ public class NaverLoginController {
 			return Map.of("message", "네이버 회원가입 인증 정보가 만료되었습니다. 다시 진행해주세요.");
 		}
 
-		if (socialAccountService.socialAccountExists(PROVIDER, pendingSignup.providerUserId())) {
+		if (socialAccountService.socialAccountExists(PROVIDER, pendingSignup.getProviderUserId())) {
 			return Map.of("message", "이미 가입된 네이버 계정입니다. 로그인 탭에서 로그인해주세요.");
 		}
 
 		long userId = socialAccountService.findOrCreateUser(PROVIDER, pendingSignup);
 		socialAccountService.upsertSocialAccount(PROVIDER, userId, pendingSignup);
 
-		if (pendingSignup.email() != null && !pendingSignup.email().isBlank()) {
-			userProfilesDao.initContactEmail(userId, pendingSignup.email());
+		if (pendingSignup.getEmail() != null && !pendingSignup.getEmail().isBlank()) {
+			userProfilesDao.initContactEmail(userId, pendingSignup.getEmail());
 		}
 
 		return Map.of("message", "네이버로 회원가입이 성공적으로 이루어졌습니다.");
