@@ -21,6 +21,7 @@ import org.springframework.web.client.RestClientException;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.medimeal.backend.domain.social.dto.SocialUserProfile;
+import com.medimeal.backend.domain.social.service.EmailAlreadyExistsException;
 import com.medimeal.backend.domain.social.service.NaverPendingSignupService;
 import com.medimeal.backend.domain.social.service.SocialAccountService;
 
@@ -114,6 +115,8 @@ public class NaverLoginController {
 			}
 
 			return redirectWithLogin(nickname, email, userId);
+		} catch (EmailAlreadyExistsException exception) {
+			return redirectWithMessage("이미 사이트 계정으로 가입된 이메일입니다. 사이트 로그인을 이용해주세요.");
 		} catch (RestClientException exception) {
 			exception.printStackTrace();
 			return redirectWithMessage("네이버 서버와 통신하는 중 문제가 발생했습니다. Client ID, Client Secret, Callback URL을 확인해주세요.");

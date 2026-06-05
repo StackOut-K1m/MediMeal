@@ -17,7 +17,6 @@
         <ul class="auth-left-features">
           <li>식단 기록 및 영양소 분석</li>
           <li>복약 일정 및 알림 관리</li>
-          <li>카카오·네이버·구글 간편 로그인</li>
         </ul>
       </div>
 
@@ -33,6 +32,16 @@
               <button class="secondary-button full" type="button" @click="goToLogin">취소</button>
             </div>
             <p v-if="authMessage" class="auth-message">{{ authMessage }}</p>
+          </template>
+
+          <template v-else-if="emailSent">
+            <p class="auth-eyebrow">이메일 인증</p>
+            <h1>메일함을 확인해주세요</h1>
+            <p class="completion-text">
+              <strong>{{ emailSentAddress }}</strong>으로 인증 링크를 발송했습니다.<br>
+              메일의 <strong>이메일 인증하기</strong> 버튼을 클릭하면 회원가입이 완료됩니다.
+            </p>
+            <button class="secondary-button full" type="button" @click="goToLogin">로그인 화면으로</button>
           </template>
 
           <template v-else-if="signupComplete">
@@ -137,6 +146,8 @@ const authMessage = ref('')
 const signupMethod = ref('')
 const signupComplete = ref(false)
 const signupCompleteProvider = ref('')
+const emailSent = ref(false)
+const emailSentAddress = ref('')
 const naverSignupToken = ref('')
 const naverSignupName = ref('')
 const loginForm = ref({
@@ -152,12 +163,19 @@ const signupForm = ref({
 })
 
 function syncRoute() {
-  signupComplete.value = Boolean(route.query.signupComplete)
-  signupCompleteProvider.value = route.query.signupComplete || ''
+  signupComplete.value = Boolean(route.query.signupComplete) || route.query.verified === 'success'
+  signupCompleteProvider.value = route.query.signupComplete || (route.query.verified === 'success' ? '사이트 계정' : '')
   naverSignupToken.value = route.query.naverSignupToken || ''
   naverSignupName.value = route.query.naverName || '네이버'
   authMode.value = route.query.mode === 'signup' ? 'signup' : 'login'
-  authMessage.value = route.query.kakao || route.query.naver || route.query.google || ''
+
+  if (route.query.verified === 'expired') {
+    authMessage.value = '인증 링크가 만료되었습니다. 다시 회원가입을 진행해주세요.'
+  } else if (route.query.verified === 'duplicate') {
+    authMessage.value = '이미 가입된 이메일입니다. 로그인을 이용해주세요.'
+  } else {
+    authMessage.value = route.query.kakao || route.query.naver || route.query.google || ''
+  }
 }
 
 function setAuthMode(mode) {
@@ -194,9 +212,11 @@ async function signup() {
   try {
     const result = await signupLocal(signupForm.value)
 
-    authMessage.value = result.message
-    if (result.message === '회원가입이 완료되었습니다.') {
-      router.push(`/login?signupComplete=${encodeURIComponent('사이트 계정')}`)
+    if (result.message === '인증 메일을 발송했습니다. 메일함을 확인해주세요.') {
+      emailSent.value = true
+      emailSentAddress.value = signupForm.value.email
+    } else {
+      authMessage.value = result.message
     }
   } catch (error) {
     authMessage.value = '백엔드 서버 또는 DB 연결을 확인해주세요.'
@@ -270,6 +290,8 @@ async function handleNaverSignupConfirm() {
 function goToLogin() {
   signupComplete.value = false
   signupCompleteProvider.value = ''
+  emailSent.value = false
+  emailSentAddress.value = ''
   naverSignupToken.value = ''
   naverSignupName.value = ''
   router.push('/login')

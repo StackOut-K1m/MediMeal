@@ -31,7 +31,7 @@ public class SocialAccountService {
 
 		Long userId = userDao.findIdByEmail(profile.email());
 		if (userId != null) {
-			return userId;
+			throw new EmailAlreadyExistsException(profile.email());
 		}
 
 		return userDao.insertSocialUser(profile.email(), profile.nickname(), profile.profileImageUrl());

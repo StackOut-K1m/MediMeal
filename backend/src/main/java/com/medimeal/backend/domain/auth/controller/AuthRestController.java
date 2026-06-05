@@ -1,10 +1,14 @@
 package com.medimeal.backend.domain.auth.controller;
 
+import java.net.URI;
 import java.util.Map;
 
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.medimeal.backend.domain.auth.dto.LoginRequest;
@@ -29,5 +33,11 @@ public class AuthRestController {
 	@PostMapping("/login")
 	public Map<String, String> login(@RequestBody LoginRequest request) {
 		return authService.login(request);
+	}
+
+	@GetMapping("/verify")
+	public ResponseEntity<Void> verifyEmail(@RequestParam String token) {
+		String location = authService.verifyEmail(token);
+		return ResponseEntity.status(302).location(URI.create(location)).build();
 	}
 }
