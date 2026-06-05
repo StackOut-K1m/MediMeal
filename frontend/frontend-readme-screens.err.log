@@ -1,0 +1,16 @@
+[2m오전 9:49:33[22m [31m[1m[vite][22m[39m [31mhttp proxy error: /api/user/me?userId=1[39m
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7)
+[2m오전 9:49:33[22m [31m[1m[vite][22m[39m [31mhttp proxy error: /api/user/me?userId=1[39m
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7)
+[2m오전 9:50:13[22m [31m[1m[vite][22m[39m [31mhttp proxy error: /api/user/me?userId=1[39m
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7)
+[2m오전 9:50:15[22m [31m[1m[vite][22m[39m [31mhttp proxy error: /api/user/me?userId=1[39m
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7)

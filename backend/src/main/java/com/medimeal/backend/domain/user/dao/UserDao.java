@@ -14,6 +14,7 @@ import com.medimeal.backend.domain.user.dto.UserProfileResponse;
 @Repository
 public class UserDao {
 
+	// JdbcTemplate은 Spring에서 DB에 SQL을 쉽게 보내게 해주는 도구
 	private final JdbcTemplate jdbcTemplate;
 
 	public UserDao(JdbcTemplate jdbcTemplate) {
