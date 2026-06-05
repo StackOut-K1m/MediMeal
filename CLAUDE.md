@@ -38,7 +38,7 @@ npm run build                 # 프로덕션 빌드
 ### 기술 스택
 
 - **프론트엔드**: Vue 3 (Composition API), Vue Router, Axios, Vite — **TypeScript 미사용, 순수 JavaScript**
-- **백엔드**: Spring Boot, Java 21, **MyBatis (XML 매퍼)**, Lombok, Spring Security (세션 기반) — JPA/ORM 미사용
+- **백엔드**: Spring Boot, Java 21, **MyBatis (XML 매퍼)**, Spring Security (세션 기반) — JPA/ORM 미사용
 - **데이터베이스**: MySQL (`medimeal` DB, 접속 정보: `ssafy`/`ssafy`)
 
 ### 데이터 흐름
@@ -50,7 +50,7 @@ npm run build                 # 프로덕션 빌드
 ```
 
 - DAO는 `@Mapper` 인터페이스, SQL은 `resources/mapper/*.xml`에 분리
-- DTO는 Lombok `@Data` 클래스, 서비스·컨트롤러는 `@RequiredArgsConstructor`
+- DTO는 일반 Java 클래스/record를 사용하고, 서비스·컨트롤러는 생성자 직접 주입을 사용
 - `map-underscore-to-camel-case=true` (snake_case 컬럼 → camelCase 필드 자동 매핑)
 - INSERT 자동 생성 키는 `useGeneratedKeys`로 회수 (`UserInsert` 파라미터 객체)
 
@@ -70,7 +70,7 @@ domain/
                   PasswordResetEmailService.java  — 재설정 링크 이메일 발송
   social/
     controller/   KakaoLoginController            — 리다이렉트 URL에 userId 포함
-                  NaverLoginController            — 회원가입 확인 단계 없음 (카카오와 동일)
+                  NaverLoginController            — auth_type=reauthenticate, signup callback에서 가입 처리
                   GoogleLoginController
     dao/          SocialAccountDao.java
     dto/          SocialUserProfile.java
@@ -115,6 +115,7 @@ components/
 
 ### 인증 흐름
 
+- **사이트 회원가입**: `POST /api/auth/signup` → 인증 메일 발송 → `/api/auth/verify?token=` → 사용자 생성
 - **사이트 로그인**: `POST /api/auth/login` → 응답에 `userId` 포함 → `localStorage`에 `{name, email, provider, userId}` 저장
 - **소셜 로그인**: 백엔드 OAuth 처리 → `/?login=success&userId=...&provider=...&name=...` 리다이렉트 → `HomeView`가 파싱 후 `localStorage` 저장
 - **비밀번호 재설정**: `POST /api/auth/forgot-password` (이름+이메일) → 재설정 링크 메일 발송 → `/reset-password?token=` → `POST /api/auth/reset-password` → `/login?passwordReset=success`
@@ -152,8 +153,10 @@ social_accounts   — id, user_id(FK), provider, provider_user_id, email, create
 | POST | `/api/auth/signup` | 회원가입 |
 | POST | `/api/auth/login` | 로그인 (응답: userId 포함) |
 | POST | `/api/auth/logout` | 로그아웃 |
+| GET | `/api/auth/verify?token=` | 사이트 회원가입 이메일 인증 |
 | POST | `/api/auth/forgot-password` | 비밀번호 재설정 요청 (body: name, email) |
 | POST | `/api/auth/reset-password` | 비밀번호 재설정 (body: token, newPassword) |
+| POST | `/api/auth/naver/signup/confirm?token=` | 네이버 회원가입 확인 API |
 | GET | `/api/user/me?userId=` | 프로필 조회 |
 | PUT | `/api/user/me` | 프로필 수정 (body: userId) |
 

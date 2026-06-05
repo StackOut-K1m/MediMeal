@@ -9,7 +9,7 @@
 | 영역 | 기술 |
 |---|---|
 | Frontend | Vue 3 (Composition API), Vite, JavaScript, Vue Router, Axios |
-| Backend | Java 21, Spring Boot, Spring JDBC |
+| Backend | Java 21, Spring Boot, Spring Security, MyBatis XML Mapper, Spring JDBC |
 | Database | MySQL 8.0+ |
 | Build | Maven (mvnw), npm |
 
@@ -19,9 +19,10 @@
 
 | 기능 | 설명 |
 |---|---|
-| 사이트 회원가입 / 로그인 | 이메일 + 비밀번호 기반 |
+| 사이트 회원가입 / 로그인 | 이메일 인증 + 비밀번호 기반 |
 | 소셜 로그인 / 회원가입 | 카카오 / 네이버 / 구글 OAuth |
 | 로그아웃 | 세션 종료 |
+| 비밀번호 재설정 | 이름 + 이메일 확인 후 재설정 링크 발송 |
 | 내 정보 조회 | 이름, 이메일, 로그인 방식, 건강 정보 표시 |
 | 내 정보 수정 | 닉네임, 전화번호, 인증 이메일, 생년월일, 성별, 키, 몸무게, 활동량, 목표, 알레르기 |
 
@@ -69,7 +70,6 @@
 
 ## 향후 예정 기능
 
-- 비밀번호 찾기 (인증 이메일 발송)
 - 식단 기록 CRUD
 - 약물 / 영양제 복용 관리
 - 챗봇 기반 자연어 기록 입력
@@ -106,12 +106,14 @@ npm run dev
   - `user_profiles` — 선택적 프로필 정보 (users와 1:1, id FK)
   - `social_accounts` — 소셜 계정 연결 (provider + provider_user_id)
 - **신규 DB 설정**: `backend/src/main/resources/schema.sql` 실행
-- **기존 DB 마이그레이션**: `backend/src/main/resources/migration_add_profile_fields.sql` 실행
+- **SQL 관리**: DAO는 `@Mapper` 인터페이스, SQL은 `backend/src/main/resources/mapper/*.xml`에 분리
 
 ---
 
 ## 인증 흐름
 
+- **사이트 회원가입**: `POST /api/auth/signup` → 인증 메일 발송 → `/api/auth/verify?token=...` → 사용자 생성
 - **사이트 로그인**: `POST /api/auth/login` → 응답에 `userId` 포함 → `localStorage` 저장
 - **소셜 로그인**: 백엔드 OAuth → `/?login=success&userId=...&provider=...` 리다이렉트 → `localStorage` 저장
+- **비밀번호 재설정**: `POST /api/auth/forgot-password` → 재설정 링크 발송 → `/reset-password?token=...` → `POST /api/auth/reset-password`
 - **식별자**: 모든 프로필 API는 `email` 대신 `userId` 사용 (소셜 계정 이메일 null 대응)

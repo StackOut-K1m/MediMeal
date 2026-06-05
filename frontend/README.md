@@ -4,7 +4,7 @@ Vue 3 + Vite frontend입니다.
 
 ## VSCode에서 실행
 
-1. VSCode에서 `C:\Users\SSAFY\Desktop\medimeal\frontend` 폴더를 엽니다.
+1. VSCode에서 `C:\Users\jk007\OneDrive\바탕 화면\원본\medimeal_final_gwangju_02_kl-master\frontend` 폴더를 엽니다.
 2. VSCode 터미널을 엽니다.
 
 ```powershell
@@ -15,7 +15,6 @@ npm.cmd install
 
 ```powershell
 npm.cmd run dev
-npm run dev
 ```
 
 4. 브라우저에서 접속합니다.
@@ -31,6 +30,6 @@ Frontend에서 `/api`로 시작하는 요청은 Vite proxy를 통해 `http://loc
 Backend 실행:
 
 ```text
-cd C:\Users\SSAFY\Desktop\medimeal\backend
-.\run-backend.ps1
+cd "C:\Users\jk007\OneDrive\바탕 화면\원본\medimeal_final_gwangju_02_kl-master\backend"
+.\mvnw.cmd spring-boot:run
 ```

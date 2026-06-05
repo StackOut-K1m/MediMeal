@@ -6,9 +6,9 @@ OpenAI Codex가 이 레포지토리에서 작업할 때 참고하는 가이드�
 
 MediMeal — 식단·복약·건강 기록 개인 루틴 관리 플랫폼.
 
-- **기술 스택**: Vue 3 (Composition API, JavaScript), Axios, Spring Boot + MyBatis(XML 매퍼) + Lombok (Java 21), Spring Security (세션 기반), MySQL
+- **기술 스택**: Vue 3 (Composition API, JavaScript), Axios, Spring Boot + MyBatis(XML 매퍼) (Java 21), Spring Security (세션 기반), MySQL
 - **TypeScript 미사용** / **JPA·ORM 미사용** — DAO는 `@Mapper` 인터페이스 + `resources/mapper/*.xml`
-- DTO는 Lombok `@Data`, 서비스·컨트롤러는 `@RequiredArgsConstructor`. `map-underscore-to-camel-case=true`
+- DTO는 일반 Java 클래스/record를 사용하고, 서비스·컨트롤러는 생성자 직접 주입을 사용한다. `map-underscore-to-camel-case=true`
 - **DB**: `medimeal` (localhost:3306, 계정: `ssafy`/`ssafy`)
 
 ## 백엔드 구조
@@ -24,7 +24,7 @@ domain/auth/service/       AuthService.java               — 비밀번호 BCryp
 domain/auth/dto/           LoginRequest, SignupRequest
                            ForgotPasswordRequest, ResetPasswordRequest, PasswordResetToken
 domain/social/controller/  KakaoLoginController           — 리다이렉트에 userId 포함
-                           NaverLoginController            — 회원가입 확인 단계 없음
+                           NaverLoginController            — auth_type=reauthenticate, signup callback에서 가입 처리
                            GoogleLoginController
 domain/social/service/     SocialAccountService.java
 domain/social/dao/         SocialAccountDao.java
@@ -79,8 +79,10 @@ social_accounts   id, user_id(FK), provider, provider_user_id, email, created_at
 | POST | `/api/auth/signup` | 회원가입 |
 | POST | `/api/auth/login` | 로그인 (userId 포함 응답) |
 | POST | `/api/auth/logout` | 로그아웃 (Spring Security 처리) |
+| GET | `/api/auth/verify?token=` | 사이트 회원가입 이메일 인증 |
 | POST | `/api/auth/forgot-password` | 비밀번호 재설정 요청 (body: name, email) |
 | POST | `/api/auth/reset-password` | 비밀번호 재설정 (body: token, newPassword) |
+| POST | `/api/auth/naver/signup/confirm?token=` | 네이버 회원가입 확인 API |
 | GET | `/api/user/me?userId=` | 프로필 조회 |
 | PUT | `/api/user/me` | 프로필 수정 (body에 userId) |
 
