@@ -30,13 +30,19 @@ public class UserDao {
 		return count != null && count > 0;
 	}
 
-	public void insertLocalUser(String name, String email, String password) {
-		jdbcTemplate.update(
-			"INSERT INTO users (email, password, name) VALUES (?, ?, ?)",
-			email,
-			password,
-			name
-		);
+	public long insertLocalUser(String name, String email, String password) {
+		KeyHolder keyHolder = new GeneratedKeyHolder();
+		jdbcTemplate.update(connection -> {
+			PreparedStatement preparedStatement = connection.prepareStatement(
+				"INSERT INTO users (email, password, name) VALUES (?, ?, ?)",
+				Statement.RETURN_GENERATED_KEYS
+			);
+			preparedStatement.setString(1, email);
+			preparedStatement.setString(2, password);
+			preparedStatement.setString(3, name);
+			return preparedStatement;
+		}, keyHolder);
+		return keyHolder.getKey().longValue();
 	}
 
 	public boolean existsByEmailAndPassword(String email, String password) {
@@ -119,6 +125,20 @@ public class UserDao {
 
 	public void updateNameById(Long id, String name) {
 		jdbcTemplate.update("UPDATE users SET name = ? WHERE id = ?", name, id);
+	}
+
+	public boolean existsByEmailAndNameLocal(String name, String email) {
+		Integer count = jdbcTemplate.queryForObject(
+			"SELECT COUNT(*) FROM users WHERE email = ? AND name = ? AND password IS NOT NULL",
+			Integer.class,
+			email,
+			name
+		);
+		return count != null && count > 0;
+	}
+
+	public void updatePasswordByEmail(String email, String password) {
+		jdbcTemplate.update("UPDATE users SET password = ? WHERE email = ?", password, email);
 	}
 
 	public UserProfileResponse findProfileById(Long id) {

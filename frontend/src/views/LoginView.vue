@@ -70,6 +70,9 @@
                 <input v-model="loginForm.password" type="password" placeholder="비밀번호를 입력하세요" autocomplete="current-password" required>
               </label>
               <button class="primary-button full" type="submit">로그인</button>
+              <div style="text-align:right;margin-top:-4px;">
+                <router-link to="/forgot-password" style="font-size:13px;color:#2f7d51;font-weight:600;">비밀번호를 잊으셨나요?</router-link>
+              </div>
             </form>
 
             <div v-else>
@@ -173,6 +176,8 @@ function syncRoute() {
     authMessage.value = '인증 링크가 만료되었습니다. 다시 회원가입을 진행해주세요.'
   } else if (route.query.verified === 'duplicate') {
     authMessage.value = '이미 가입된 이메일입니다. 로그인을 이용해주세요.'
+  } else if (route.query.passwordReset === 'success') {
+    authMessage.value = '비밀번호가 재설정되었습니다. 새 비밀번호로 로그인해주세요.'
   } else {
     authMessage.value = route.query.kakao || route.query.naver || route.query.google || ''
   }

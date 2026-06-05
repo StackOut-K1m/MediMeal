@@ -29,6 +29,24 @@ export async function loginLocal(loginForm) {
   return response.json()
 }
 
+export async function requestPasswordReset(name, email) {
+  const response = await fetch('/api/auth/forgot-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, email }),
+  })
+  return response.json()
+}
+
+export async function resetPassword(token, newPassword) {
+  const response = await fetch('/api/auth/reset-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token, newPassword }),
+  })
+  return response.json()
+}
+
 export async function confirmNaverSignup(token) {
   const response = await fetch(`/api/auth/naver/signup/confirm?token=${encodeURIComponent(token)}`, {
     method: 'POST',

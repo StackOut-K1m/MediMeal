@@ -12,6 +12,16 @@ public class UserProfilesDao {
 		this.jdbcTemplate = jdbcTemplate;
 	}
 
+	public void initContactEmail(long userId, String email) {
+		jdbcTemplate.update("""
+			INSERT INTO user_profiles (id, contact_email)
+			VALUES (?, ?)
+			ON DUPLICATE KEY UPDATE contact_email = IF(contact_email IS NULL, VALUES(contact_email), contact_email)
+			""",
+			userId, email
+		);
+	}
+
 	public void upsert(Long userId, String nickname, String phone, String birthDate,
 			String gender, Double height, Double weight,
 			String activityLevel, String healthGoal, String allergy, String contactEmail) {

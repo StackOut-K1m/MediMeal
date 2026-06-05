@@ -9,24 +9,34 @@ import com.medimeal.backend.domain.auth.dto.LoginRequest;
 import com.medimeal.backend.domain.auth.dto.PendingLocalSignup;
 import com.medimeal.backend.domain.auth.dto.SignupRequest;
 import com.medimeal.backend.domain.user.dao.UserDao;
+import com.medimeal.backend.domain.user.dao.UserProfilesDao;
 
 @Service
 public class AuthService {
 
 	private final UserDao userDao;
+	private final UserProfilesDao userProfilesDao;
 	private final PendingLocalSignupService pendingLocalSignupService;
 	private final EmailVerificationService emailVerificationService;
+	private final PasswordResetTokenService passwordResetTokenService;
+	private final PasswordResetEmailService passwordResetEmailService;
 	private final String frontendLoginUri;
 
 	public AuthService(
 		UserDao userDao,
+		UserProfilesDao userProfilesDao,
 		PendingLocalSignupService pendingLocalSignupService,
 		EmailVerificationService emailVerificationService,
+		PasswordResetTokenService passwordResetTokenService,
+		PasswordResetEmailService passwordResetEmailService,
 		@Value("${frontend.login-uri}") String frontendLoginUri
 	) {
 		this.userDao = userDao;
+		this.userProfilesDao = userProfilesDao;
 		this.pendingLocalSignupService = pendingLocalSignupService;
 		this.emailVerificationService = emailVerificationService;
+		this.passwordResetTokenService = passwordResetTokenService;
+		this.passwordResetEmailService = passwordResetEmailService;
 		this.frontendLoginUri = frontendLoginUri;
 	}
 
@@ -50,8 +60,26 @@ public class AuthService {
 		if (userDao.existsByEmail(pending.email())) {
 			return frontendLoginUri + "?verified=duplicate";
 		}
-		userDao.insertLocalUser(pending.name(), pending.email(), pending.password());
+		long userId = userDao.insertLocalUser(pending.name(), pending.email(), pending.password());
+		userProfilesDao.initContactEmail(userId, pending.email());
 		return frontendLoginUri + "?verified=success";
+	}
+
+	public Map<String, String> requestPasswordReset(String name, String email) {
+		if (userDao.existsByEmailAndNameLocal(name, email)) {
+			String token = passwordResetTokenService.createToken(email);
+			passwordResetEmailService.sendResetEmail(email, token);
+		}
+		return Map.of("message", "이메일로 비밀번호 재설정 링크를 발송했습니다. 메일함을 확인해주세요.");
+	}
+
+	public Map<String, String> resetPassword(String token, String newPassword) {
+		String email = passwordResetTokenService.validateAndConsume(token);
+		if (email == null) {
+			return Map.of("success", "false", "message", "링크가 만료되었거나 유효하지 않습니다. 비밀번호 찾기를 다시 시도해주세요.");
+		}
+		userDao.updatePasswordByEmail(email, newPassword);
+		return Map.of("success", "true", "message", "비밀번호가 재설정되었습니다.");
 	}
 
 	public Map<String, String> login(LoginRequest request) {

@@ -24,6 +24,7 @@ import com.medimeal.backend.domain.social.dto.SocialUserProfile;
 import com.medimeal.backend.domain.social.service.EmailAlreadyExistsException;
 import com.medimeal.backend.domain.social.service.NaverPendingSignupService;
 import com.medimeal.backend.domain.social.service.SocialAccountService;
+import com.medimeal.backend.domain.user.dao.UserProfilesDao;
 
 @Controller
 public class NaverLoginController {
@@ -33,6 +34,7 @@ public class NaverLoginController {
 	private final RestClient restClient;
 	private final SocialAccountService socialAccountService;
 	private final NaverPendingSignupService pendingSignupService;
+	private final UserProfilesDao userProfilesDao;
 	private final String clientId;
 	private final String clientSecret;
 	private final String redirectUri;
@@ -42,6 +44,7 @@ public class NaverLoginController {
 	public NaverLoginController(
 		SocialAccountService socialAccountService,
 		NaverPendingSignupService pendingSignupService,
+		UserProfilesDao userProfilesDao,
 		@Value("${naver.client-id:}") String clientId,
 		@Value("${naver.client-secret:}") String clientSecret,
 		@Value("${naver.redirect-uri}") String redirectUri,
@@ -51,6 +54,7 @@ public class NaverLoginController {
 		this.restClient = RestClient.create();
 		this.socialAccountService = socialAccountService;
 		this.pendingSignupService = pendingSignupService;
+		this.userProfilesDao = userProfilesDao;
 		this.clientId = clientId;
 		this.clientSecret = clientSecret;
 		this.redirectUri = redirectUri;
@@ -111,6 +115,9 @@ public class NaverLoginController {
 			socialAccountService.upsertSocialAccount(PROVIDER, userId, socialProfile);
 
 			if (signupFlow) {
+				if (email != null && !email.isBlank()) {
+					userProfilesDao.initContactEmail(userId, email);
+				}
 				return redirectWithSignupComplete();
 			}
 
@@ -145,6 +152,10 @@ public class NaverLoginController {
 
 		long userId = socialAccountService.findOrCreateUser(PROVIDER, pendingSignup);
 		socialAccountService.upsertSocialAccount(PROVIDER, userId, pendingSignup);
+
+		if (pendingSignup.email() != null && !pendingSignup.email().isBlank()) {
+			userProfilesDao.initContactEmail(userId, pendingSignup.email());
+		}
 
 		return Map.of("message", "네이버로 회원가입이 성공적으로 이루어졌습니다.");
 	}

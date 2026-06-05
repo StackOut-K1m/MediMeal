@@ -20,6 +20,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.medimeal.backend.domain.social.dto.SocialUserProfile;
 import com.medimeal.backend.domain.social.service.EmailAlreadyExistsException;
 import com.medimeal.backend.domain.social.service.SocialAccountService;
+import com.medimeal.backend.domain.user.dao.UserProfilesDao;
 
 @Controller
 public class GoogleLoginController {
@@ -28,6 +29,7 @@ public class GoogleLoginController {
 
 	private final RestClient restClient;
 	private final SocialAccountService socialAccountService;
+	private final UserProfilesDao userProfilesDao;
 	private final String clientId;
 	private final String clientSecret;
 	private final String redirectUri;
@@ -36,6 +38,7 @@ public class GoogleLoginController {
 
 	public GoogleLoginController(
 		SocialAccountService socialAccountService,
+		UserProfilesDao userProfilesDao,
 		@Value("${google.client-id:}") String clientId,
 		@Value("${google.client-secret:}") String clientSecret,
 		@Value("${google.redirect-uri}") String redirectUri,
@@ -44,6 +47,7 @@ public class GoogleLoginController {
 	) {
 		this.restClient = RestClient.create();
 		this.socialAccountService = socialAccountService;
+		this.userProfilesDao = userProfilesDao;
 		this.clientId = clientId;
 		this.clientSecret = clientSecret;
 		this.redirectUri = redirectUri;
@@ -100,10 +104,12 @@ public class GoogleLoginController {
 			}
 
 			long userId = socialAccountService.findOrCreateUser(PROVIDER, profile);
-
 			socialAccountService.upsertSocialAccount(PROVIDER, userId, profile);
 
 			if (signupFlow) {
+				if (email != null && !email.isBlank()) {
+					userProfilesDao.initContactEmail(userId, email);
+				}
 				return redirectWithSignupComplete("구글");
 			}
 

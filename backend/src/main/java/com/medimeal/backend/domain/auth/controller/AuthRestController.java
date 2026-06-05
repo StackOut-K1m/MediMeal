@@ -11,7 +11,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.medimeal.backend.domain.auth.dto.ForgotPasswordRequest;
 import com.medimeal.backend.domain.auth.dto.LoginRequest;
+import com.medimeal.backend.domain.auth.dto.ResetPasswordRequest;
 import com.medimeal.backend.domain.auth.dto.SignupRequest;
 import com.medimeal.backend.domain.auth.service.AuthService;
 
@@ -39,5 +41,15 @@ public class AuthRestController {
 	public ResponseEntity<Void> verifyEmail(@RequestParam String token) {
 		String location = authService.verifyEmail(token);
 		return ResponseEntity.status(302).location(URI.create(location)).build();
+	}
+
+	@PostMapping("/forgot-password")
+	public Map<String, String> forgotPassword(@RequestBody ForgotPasswordRequest request) {
+		return authService.requestPasswordReset(request.name(), request.email());
+	}
+
+	@PostMapping("/reset-password")
+	public Map<String, String> resetPassword(@RequestBody ResetPasswordRequest request) {
+		return authService.resetPassword(request.token(), request.newPassword());
 	}
 }
