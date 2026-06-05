@@ -10,6 +10,8 @@ CREATE DATABASE IF NOT EXISTS medimeal
 
 USE medimeal;
 
+DROP TABLE IF EXISTS user_medications;
+DROP TABLE IF EXISTS medications;
 DROP TABLE IF EXISTS social_accounts;
 DROP TABLE IF EXISTS user_profiles;
 DROP TABLE IF EXISTS users;
@@ -63,6 +65,45 @@ CREATE TABLE IF NOT EXISTS social_accounts (
   CONSTRAINT fk_social_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ------------------------------------------------------------
+-- 4. medications  (e약은요 API 응답 스냅샷)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS medications (
+  id                     BIGINT       NOT NULL AUTO_INCREMENT,
+  item_seq               VARCHAR(50)  NOT NULL,
+  entp_name              VARCHAR(255)          DEFAULT NULL,
+  item_name              VARCHAR(500) NOT NULL,
+  efcy_qesitm            TEXT                  DEFAULT NULL,
+  use_method_qesitm      TEXT                  DEFAULT NULL,
+  atpn_warn_qesitm       TEXT                  DEFAULT NULL,
+  atpn_qesitm            TEXT                  DEFAULT NULL,
+  intrc_qesitm           TEXT                  DEFAULT NULL,
+  se_qesitm              TEXT                  DEFAULT NULL,
+  deposit_method_qesitm  TEXT                  DEFAULT NULL,
+  open_de                VARCHAR(20)           DEFAULT NULL,
+  update_de              VARCHAR(20)           DEFAULT NULL,
+  source                 VARCHAR(30)  NOT NULL DEFAULT 'DRB_EASY_DRUG_INFO',
+  created_at             DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at             DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_medications_item_seq (item_seq),
+  INDEX idx_medications_item_name (item_name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- 5. user_medications  (사용자별 복용 약물)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS user_medications (
+  id             BIGINT   NOT NULL AUTO_INCREMENT,
+  user_id        BIGINT   NOT NULL,
+  medication_id  BIGINT   NOT NULL,
+  created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_user_medication (user_id, medication_id),
+  CONSTRAINT fk_user_medications_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_user_medications_medication FOREIGN KEY (medication_id) REFERENCES medications (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 select *
 from users;
 
@@ -71,3 +112,9 @@ from social_accounts;
 
 select *
 from user_profiles;
+
+select *
+from medications;
+
+select *
+from user_medications;

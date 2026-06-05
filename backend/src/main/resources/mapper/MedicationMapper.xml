@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.medimeal.backend.domain.medication.dao.MedicationDao">
+
+	<insert id="upsertSnapshot" parameterType="com.medimeal.backend.domain.medication.dto.MedicationSnapshot">
+		INSERT INTO medications
+		  (item_seq, entp_name, item_name, efcy_qesitm, use_method_qesitm,
+		   atpn_warn_qesitm, atpn_qesitm, intrc_qesitm, se_qesitm,
+		   deposit_method_qesitm, open_de, update_de, source)
+		VALUES
+		  (#{itemSeq}, #{entpName}, #{itemName}, #{efcyQesitm}, #{useMethodQesitm},
+		   #{atpnWarnQesitm}, #{atpnQesitm}, #{intrcQesitm}, #{seQesitm},
+		   #{depositMethodQesitm}, #{openDe}, #{updateDe}, #{source})
+		ON DUPLICATE KEY UPDATE
+		  entp_name             = VALUES(entp_name),
+		  item_name             = VALUES(item_name),
+		  efcy_qesitm           = VALUES(efcy_qesitm),
+		  use_method_qesitm     = VALUES(use_method_qesitm),
+		  atpn_warn_qesitm      = VALUES(atpn_warn_qesitm),
+		  atpn_qesitm           = VALUES(atpn_qesitm),
+		  intrc_qesitm          = VALUES(intrc_qesitm),
+		  se_qesitm             = VALUES(se_qesitm),
+		  deposit_method_qesitm = VALUES(deposit_method_qesitm),
+		  open_de               = VALUES(open_de),
+		  update_de             = VALUES(update_de),
+		  source                = VALUES(source)
+	</insert>
+
+	<select id="findSnapshotByItemSeq" resultType="com.medimeal.backend.domain.medication.dto.MedicationSnapshot">
+		SELECT id, item_seq, entp_name, item_name, efcy_qesitm, use_method_qesitm,
+		       atpn_warn_qesitm, atpn_qesitm, intrc_qesitm, se_qesitm,
+		       deposit_method_qesitm, open_de, update_de, source
+		FROM medications
+		WHERE item_seq = #{itemSeq}
+		LIMIT 1
+	</select>
+
+	<insert id="insertUserMedication">
+		INSERT INTO user_medications (user_id, medication_id)
+		VALUES (#{userId}, #{medicationId})
+		ON DUPLICATE KEY UPDATE medication_id = VALUES(medication_id)
+	</insert>
+
+	<select id="findUserMedications" resultType="com.medimeal.backend.domain.medication.dto.UserMedicationItem">
+		SELECT um.id AS user_medication_id,
+		       m.id AS medication_id,
+		       m.entp_name, m.item_name, m.item_seq, m.efcy_qesitm, m.use_method_qesitm,
+		       m.atpn_warn_qesitm, m.atpn_qesitm, m.intrc_qesitm, m.se_qesitm,
+		       m.deposit_method_qesitm, m.open_de, m.update_de, m.source
+		FROM user_medications um
+		JOIN medications m ON m.id = um.medication_id
+		WHERE um.user_id = #{userId}
+		ORDER BY um.created_at DESC, um.id DESC
+	</select>
+
+	<delete id="deleteUserMedication">
+		DELETE FROM user_medications
+		WHERE id = #{userMedicationId} AND user_id = #{userId}
+	</delete>
+
+</mapper>
