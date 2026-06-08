@@ -11,11 +11,12 @@ MediMeal은 사용자가 자신의 식단을 기록하고, 건강 목표에 맞�
 - 네이버 회원가입/로그인
 - 구글 회원가입/로그인
 - 로그인 후 사용자 정보 표시
-- 로그아웃
+- 로그아웃 (JWT 토큰 폐기 + 서버 refresh 무효화)
 - 내 정보 조회/수정
 - 프로필 정보 관리
 - 비밀번호 재설정 (이메일 링크 방식)
-- Spring Security 세션 기반 인증 (1단계 골격, 비밀번호 BCrypt 저장)
+- Spring Security JWT 기반 인증 (access/refresh 토큰, 사이트·소셜 공통, refresh를 DB로 통제, 비밀번호 BCrypt 저장)
+- 프로필 API 보호: `/api/user/**` 인증 강제 + 토큰의 userId로 본인 식별
 
 ## 앞으로 만들 주요 기능
 

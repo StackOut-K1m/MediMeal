@@ -20,11 +20,20 @@
 <script setup>
 import { useRouter } from 'vue-router'
 
-import { currentUser, logout } from '../../composables/useAuth'
+import { logoutLocal } from '../../api/authApi'
+import { currentUser, getRefreshToken, logout } from '../../composables/useAuth'
 
 const router = useRouter()
 
-function handleLogout() {
+async function handleLogout() {
+  const refreshToken = getRefreshToken()
+  if (refreshToken) {
+    try {
+      await logoutLocal(refreshToken) // 서버 DB의 refresh 토큰 무효화
+    } catch {
+      // 네트워크 오류 등은 무시하고 로컬 로그아웃은 진행
+    }
+  }
   logout()
   router.push('/')
 }

@@ -30,9 +30,16 @@ mysql -u ssafy -p < backend/src/main/resources/schema.sql
 
 | 테이블 | 설명 |
 |--------|------|
-| `users` | 사이트 계정 + 소셜 로그인 공통 사용자 |
+| `users` | 사이트 계정 + 소셜 로그인 공통 사용자 (`refresh_token` 컬럼에 JWT refresh 저장) |
 | `user_profiles` | 사용자 건강 정보와 비밀번호 찾기용 연락 이메일 |
 | `social_accounts` | 카카오·네이버·구글 연동 정보 |
+
+> 기존 DB에 `refresh_token` 컬럼이 없다면(이전 버전에서 업그레이드 시) 아래 한 줄을 실행하세요.
+> `schema.sql`을 다시 실행하면 기존 데이터가 모두 삭제되므로, 데이터를 유지하려면 ALTER만 실행합니다.
+>
+> ```sql
+> ALTER TABLE users ADD COLUMN refresh_token VARCHAR(512) NULL;
+> ```
 
 `schema.sql` 마지막에는 생성된 테이블을 확인하기 위한 `select * from ...` 쿼리가 포함되어 있습니다.
 
@@ -49,6 +56,16 @@ spring.datasource.password=ssafy
 ```
 
 로컬 MySQL 포트가 3306이 아니라면 URL의 포트 번호를 수정하세요.
+
+### JWT 설정 (선택)
+
+로그인 시 발급하는 JWT 관련 설정도 `application.properties`에 있습니다. 기본값으로 바로 동작하며, 운영 시에는 `MEDIMEAL_JWT_SECRET` 환경변수로 시크릿을 덮어쓰는 것을 권장합니다.
+
+```properties
+medimeal.jwt.secret=${MEDIMEAL_JWT_SECRET:...기본 시크릿...}   # 서버가 정하는 임의의 긴 문자열(외부 발급 아님)
+medimeal.jwt.access-exp-min=30      # access 토큰 만료(분)
+medimeal.jwt.refresh-exp-min=20160  # refresh 토큰 만료(분, 14일)
+```
 
 ---
 

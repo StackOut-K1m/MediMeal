@@ -6,7 +6,13 @@
       "Bash(Select-Object Name, PSIsContainer)",
       "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\jk007\\\\OneDrive\\\\바탕 화면\\\\원본\\\\medimeal_final_gwangju_02_kl-master\")",
       "Bash(xargs wc -l)",
-      "Bash(dir C:\\\\Users\\\\jk007\\\\OneDrive\\\\바탕 화면\\\\원본\\\\medimeal_final_gwangju_02_kl-master *)"
+      "Bash(dir C:\\\\Users\\\\jk007\\\\OneDrive\\\\바탕 화면\\\\원본\\\\medimeal_final_gwangju_02_kl-master *)",
+      "PowerShell($lab = \"C:\\\\Users\\\\jk007\\\\OneDrive\\\\바탕 화면\\\\ssafy공부파일\\\\live_coding-master\\\\11_advanced\\\\FWA_02_JWT_lab\"; & \"$lab\\\\mvnw.cmd\" -f \"$lab\\\\pom.xml\" -q -DskipTests compile 2>&1 | Select-Object -Last 40)",
+      "PowerShell($lab = \"C:\\\\Users\\\\jk007\\\\OneDrive\\\\바탕 화면\\\\ssafy공부파일\\\\live_coding-master\\\\11_advanced\\\\FWA_02_JWT_lab\"; & \"$lab\\\\mvnw.cmd\" -f \"$lab\\\\pom.xml\" -DskipTests compile 2>&1 | Select-String -Pattern \"BUILD SUCCESS|BUILD FAILURE|ERROR\" | Select-Object -Last 10)",
+      "PowerShell($bytes = New-Object byte[] 48; [System.Security.Cryptography.RandomNumberGenerator]::Create\\(\\).GetBytes\\($bytes\\); [Convert]::ToBase64String\\($bytes\\))",
+      "PowerShell($be = \"C:\\\\Users\\\\jk007\\\\OneDrive\\\\바탕 화면\\\\원본\\\\medimeal_final_gwangju_02_kl-master\\\\backend\"; & \"$be\\\\mvnw.cmd\" -f \"$be\\\\pom.xml\" -DskipTests compile 2>&1 | Select-String -Pattern \"BUILD SUCCESS|BUILD FAILURE|ERROR|\\\\.java:\\\\[\" | Select-Object -Last 30)",
+      "PowerShell($mysql = Get-Command mysql -ErrorAction SilentlyContinue; if \\($mysql\\) { \"FOUND: $\\($mysql.Source\\)\" } else { \"NOT FOUND on PATH\" })",
+      "PowerShell($be = \"C:\\\\Users\\\\jk007\\\\OneDrive\\\\바탕 화면\\\\원본\\\\medimeal_final_gwangju_02_kl-master\\\\backend\"; & \"$be\\\\mvnw.cmd\" -f \"$be\\\\pom.xml\" -DskipTests compile 2>&1 | Select-String -Pattern \"BUILD SUCCESS|BUILD FAILURE|ERROR|\\\\.java:\\\\[\" | Select-Object -Last 20)"
     ]
   }
 }

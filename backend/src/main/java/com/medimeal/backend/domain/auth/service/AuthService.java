@@ -12,6 +12,10 @@ import com.medimeal.backend.domain.auth.dto.SignupRequest;
 import com.medimeal.backend.domain.user.dao.UserDao;
 import com.medimeal.backend.domain.user.dao.UserProfilesDao;
 import com.medimeal.backend.domain.user.dto.UserInsert;
+import com.medimeal.backend.domain.user.dto.UserProfileResponse;
+import com.medimeal.backend.global.jwt.JwtUtil;
+
+import io.jsonwebtoken.Claims;
 
 @Service
 public class AuthService {
@@ -23,6 +27,7 @@ public class AuthService {
 	private final PasswordResetTokenService passwordResetTokenService;
 	private final PasswordResetEmailService passwordResetEmailService;
 	private final PasswordEncoder passwordEncoder;
+	private final JwtUtil jwtUtil;
 
 	@Value("${frontend.login-uri}")
 	private String frontendLoginUri;
@@ -34,7 +39,8 @@ public class AuthService {
 		EmailVerificationService emailVerificationService,
 		PasswordResetTokenService passwordResetTokenService,
 		PasswordResetEmailService passwordResetEmailService,
-		PasswordEncoder passwordEncoder
+		PasswordEncoder passwordEncoder,
+		JwtUtil jwtUtil
 	) {
 		this.userDao = userDao;
 		this.userProfilesDao = userProfilesDao;
@@ -43,6 +49,7 @@ public class AuthService {
 		this.passwordResetTokenService = passwordResetTokenService;
 		this.passwordResetEmailService = passwordResetEmailService;
 		this.passwordEncoder = passwordEncoder;
+		this.jwtUtil = jwtUtil;
 	}
 
 	public Map<String, String> signup(SignupRequest request) {
@@ -104,14 +111,65 @@ public class AuthService {
 
 		String name = userDao.findNameByEmail(request.getEmail());
 		Long userId = userDao.findIdByEmail(request.getEmail());
+
+		// JWT 발급: access(인증용) + refresh(재발급용). refresh 는 DB에 저장해 서버가 통제(로그아웃·강제만료)한다.
+		String accessToken = jwtUtil.createAccessToken(userId, request.getEmail(), name);
+		String refreshToken = jwtUtil.createRefreshToken(userId);
+		userDao.updateRefreshTokenById(userId, refreshToken);
+
 		return Map.of(
 			"authenticated", "true",
 			"message", name + "님, 환영합니다.",
 			"name", name,
 			"email", request.getEmail(),
 			"provider", "LOCAL",
-			"userId", String.valueOf(userId)
+			"userId", String.valueOf(userId),
+			"accessToken", accessToken,
+			"refreshToken", refreshToken
 		);
+	}
+
+	// refresh token 으로 access token 을 재발급한다. DB의 refresh 와 일치할 때만 허용하고, refresh 도 새로 교체(rotation)한다.
+	public Map<String, String> refresh(String refreshToken) {
+		if (refreshToken == null || refreshToken.isBlank()) {
+			return Map.of("success", "false", "message", "리프레시 토큰이 필요합니다.");
+		}
+		try {
+			Claims claims = jwtUtil.getClaims(refreshToken);
+			Long userId = claims.get("userId", Number.class).longValue();
+
+			String stored = userDao.findRefreshTokenById(userId);
+			if (stored == null || !stored.equals(refreshToken)) {
+				return Map.of("success", "false", "message", "유효하지 않은 리프레시 토큰입니다.");
+			}
+
+			UserProfileResponse profile = userDao.findProfileById(userId);
+			String newAccessToken = jwtUtil.createAccessToken(userId, profile.getEmail(), profile.getName());
+			String newRefreshToken = jwtUtil.createRefreshToken(userId);
+			userDao.updateRefreshTokenById(userId, newRefreshToken);
+
+			return Map.of(
+				"success", "true",
+				"accessToken", newAccessToken,
+				"refreshToken", newRefreshToken
+			);
+		} catch (Exception e) {
+			return Map.of("success", "false", "message", "유효하지 않은 리프레시 토큰입니다.");
+		}
+	}
+
+	// 로그아웃: DB의 refresh token 을 제거해 더 이상 재발급되지 않도록 한다.
+	public Map<String, String> logout(String refreshToken) {
+		if (refreshToken != null && !refreshToken.isBlank()) {
+			try {
+				Claims claims = jwtUtil.getClaims(refreshToken);
+				Long userId = claims.get("userId", Number.class).longValue();
+				userDao.updateRefreshTokenById(userId, null);
+			} catch (Exception ignored) {
+				// 토큰이 이미 만료/무효여도 로그아웃은 성공으로 처리
+			}
+		}
+		return Map.of("success", "true", "message", "로그아웃 되었습니다.");
 	}
 
 	// BCrypt 해시면 인코더로 비교하고, 기존 평문이면 일치 시 BCrypt로 자동 마이그레이션

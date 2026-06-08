@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS users (
   password          VARCHAR(255)          DEFAULT NULL,        -- 소셜은 null
   name              VARCHAR(100) NOT NULL,
   profile_image_url VARCHAR(500)          DEFAULT NULL,
+  refresh_token     VARCHAR(512)          DEFAULT NULL,        -- JWT refresh token (사이트 로그인)
   created_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_users_email (email)

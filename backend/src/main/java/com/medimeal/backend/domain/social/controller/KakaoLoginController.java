@@ -20,6 +20,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.medimeal.backend.domain.social.dto.SocialUserProfile;
 import com.medimeal.backend.domain.social.service.EmailAlreadyExistsException;
 import com.medimeal.backend.domain.social.service.SocialAccountService;
+import com.medimeal.backend.domain.user.dao.UserDao;
+import com.medimeal.backend.global.jwt.JwtUtil;
 
 @Controller
 public class KakaoLoginController {
@@ -28,6 +30,8 @@ public class KakaoLoginController {
 
 	private final RestClient restClient = RestClient.create();
 	private final SocialAccountService socialAccountService;
+	private final JwtUtil jwtUtil;
+	private final UserDao userDao;
 
 	@Value("${kakao.client-id}")
 	private String clientId;
@@ -40,8 +44,10 @@ public class KakaoLoginController {
 	@Value("${frontend.home-uri}")
 	private String frontendHomeUri;
 
-	public KakaoLoginController(SocialAccountService socialAccountService) {
+	public KakaoLoginController(SocialAccountService socialAccountService, JwtUtil jwtUtil, UserDao userDao) {
 		this.socialAccountService = socialAccountService;
+		this.jwtUtil = jwtUtil;
+		this.userDao = userDao;
 	}
 
 	@GetMapping("/oauth2/authorization/kakao")
@@ -148,11 +154,18 @@ public class KakaoLoginController {
 	private String redirectWithLogin(String name, String email, long userId) {
 		String message = name + "님, 카카오 로그인이 완료되었습니다.";
 
+		// JWT 발급: 사이트 로그인과 동일하게 access/refresh 발급 + refresh 는 DB에 저장
+		String accessToken = jwtUtil.createAccessToken(userId, email, name);
+		String refreshToken = jwtUtil.createRefreshToken(userId);
+		userDao.updateRefreshTokenById(userId, refreshToken);
+
 		String redirectUri = frontendHomeUri
 			+ "?login=success"
 			+ "&provider=KAKAO"
 			+ "&name=" + encode(name)
 			+ "&userId=" + userId
+			+ "&accessToken=" + encode(accessToken)
+			+ "&refreshToken=" + encode(refreshToken)
 			+ "&message=" + encode(message);
 
 		if (email != null && !email.isBlank()) {
