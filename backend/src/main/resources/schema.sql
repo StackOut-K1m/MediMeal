@@ -10,6 +10,7 @@ CREATE DATABASE IF NOT EXISTS medimeal
 
 USE medimeal;
 
+DROP TABLE IF EXISTS diets;
 DROP TABLE IF EXISTS user_medications;
 DROP TABLE IF EXISTS medications;
 DROP TABLE IF EXISTS social_accounts;
@@ -104,6 +105,22 @@ CREATE TABLE IF NOT EXISTS user_medications (
   CONSTRAINT fk_user_medications_medication FOREIGN KEY (medication_id) REFERENCES medications (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ------------------------------------------------------------
+-- 6. diets  (사용자별 날짜별 식단 JSON 스냅샷)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS diets (
+  id                   BIGINT   NOT NULL AUTO_INCREMENT,
+  user_id              BIGINT   NOT NULL,
+  diet_date            DATE     NOT NULL,
+  consumed_foods       JSON     NOT NULL,
+  current_medications  JSON     NOT NULL,
+  created_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_diets_user_date (user_id, diet_date),
+  CONSTRAINT fk_diets_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 select *
 from users;
 
@@ -118,3 +135,6 @@ from medications;
 
 select *
 from user_medications;
+
+select *
+from diets;
