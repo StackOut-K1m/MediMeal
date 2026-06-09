@@ -1,12 +1,9 @@
 package com.medimeal.backend.domain.food.service;
 
-import java.util.List;
-
 import org.springframework.stereotype.Service;
 
 import com.medimeal.backend.domain.food.dto.FoodDetailResponse;
 import com.medimeal.backend.domain.food.dto.FoodSearchResponse;
-import com.medimeal.backend.domain.food.dto.FoodSummaryResponse;
 
 @Service
 public class FoodService {
@@ -15,10 +12,12 @@ public class FoodService {
 	private static final int DEFAULT_SIZE = 20;
 	private static final int MAX_SIZE = 100;
 
-	private final FoodDataProvider foodDataProvider;
+	private final DatabaseFoodDataProvider databaseFoodDataProvider;
+	private final FoodApiDataProvider foodApiDataProvider;
 
-	public FoodService(FoodDataProvider foodDataProvider) {
-		this.foodDataProvider = foodDataProvider;
+	public FoodService(DatabaseFoodDataProvider databaseFoodDataProvider, FoodApiDataProvider foodApiDataProvider) {
+		this.databaseFoodDataProvider = databaseFoodDataProvider;
+		this.foodApiDataProvider = foodApiDataProvider;
 	}
 
 	public FoodSearchResponse search(String keyword, int page, int size) {
@@ -26,11 +25,12 @@ public class FoodService {
 		int normalizedPage = normalizePage(page);
 		int normalizedSize = normalizeSize(size);
 		int offset = (normalizedPage - 1) * normalizedSize;
-
-		List<FoodSummaryResponse> items = foodDataProvider.search(normalizedKeyword, offset, normalizedSize);
-		int totalCount = foodDataProvider.count(normalizedKeyword);
-
-		return new FoodSearchResponse(items, normalizedPage, normalizedSize, totalCount);
+		return new FoodSearchResponse(
+			databaseFoodDataProvider.search(normalizedKeyword, offset, normalizedSize),
+			normalizedPage,
+			normalizedSize,
+			databaseFoodDataProvider.count(normalizedKeyword)
+		);
 	}
 
 	public FoodDetailResponse getDetail(Long foodId) {
@@ -38,7 +38,20 @@ public class FoodService {
 			throw new IllegalArgumentException("foodId must be positive.");
 		}
 
-		FoodDetailResponse detail = foodDataProvider.getDetail(foodId);
+		FoodDetailResponse detail = databaseFoodDataProvider.getDetail(foodId);
+		if (detail == null) {
+			throw new IllegalArgumentException("food not found.");
+		}
+
+		return detail;
+	}
+
+	public FoodDetailResponse getDetailByFoodCode(String foodCd) {
+		String normalizedFoodCd = normalizeKeyword(foodCd);
+		FoodDetailResponse detail = databaseFoodDataProvider.getDetailByFoodCode(normalizedFoodCd);
+		if (detail == null) {
+			detail = foodApiDataProvider.getDetailByFoodCode(normalizedFoodCd);
+		}
 		if (detail == null) {
 			throw new IllegalArgumentException("food not found.");
 		}

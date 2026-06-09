@@ -32,6 +32,10 @@ public class MedicationApiClient {
 		return toSearchResponse(response, page, size);
 	}
 
+	public MedicationApiResponse fetchPage(int page, int size) {
+		return request(null, null, page, size);
+	}
+
 	public MedicationSnapshot findByItemSeq(String itemSeq) {
 		MedicationApiResponse response = request(null, itemSeq, 1, 1);
 		List<MedicationSnapshot> items = extractItems(response);
@@ -64,7 +68,7 @@ public class MedicationApiClient {
 		return new MedicationSearchResponse(items, page, size, totalCount);
 	}
 
-	private List<MedicationSnapshot> extractItems(MedicationApiResponse response) {
+	public List<MedicationSnapshot> extractItems(MedicationApiResponse response) {
 		if (response == null || response.body() == null || response.body().items() == null) {
 			return List.of();
 		}

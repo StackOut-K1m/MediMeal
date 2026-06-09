@@ -15,6 +15,11 @@ public interface MedicationDao {
 
 	MedicationSnapshot findSnapshotByItemSeq(@Param("itemSeq") String itemSeq);
 
+	List<MedicationSnapshot> searchSnapshots(@Param("itemName") String itemName, @Param("offset") int offset,
+		@Param("size") int size);
+
+	int countSnapshots(@Param("itemName") String itemName);
+
 	void insertUserMedication(@Param("userId") Long userId, @Param("medicationId") Long medicationId);
 
 	List<UserMedicationItem> findUserMedications(@Param("userId") Long userId);

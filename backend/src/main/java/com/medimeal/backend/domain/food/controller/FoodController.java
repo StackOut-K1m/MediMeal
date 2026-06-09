@@ -33,4 +33,9 @@ public class FoodController {
 	public FoodDetailResponse getDetail(@PathVariable Long foodId) {
 		return foodService.getDetail(foodId);
 	}
+
+	@GetMapping("/external/{foodCd}")
+	public FoodDetailResponse getDetailByFoodCode(@PathVariable String foodCd) {
+		return foodService.getDetailByFoodCode(foodCd);
+	}
 }

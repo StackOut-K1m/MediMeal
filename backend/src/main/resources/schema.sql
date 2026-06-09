@@ -13,6 +13,7 @@ USE medimeal;
 DROP TABLE IF EXISTS diets;
 DROP TABLE IF EXISTS user_medications;
 DROP TABLE IF EXISTS medications;
+DROP TABLE IF EXISTS foods;
 DROP TABLE IF EXISTS social_accounts;
 DROP TABLE IF EXISTS user_profiles;
 DROP TABLE IF EXISTS users;
@@ -106,7 +107,37 @@ CREATE TABLE IF NOT EXISTS user_medications (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
--- 6. diets  (사용자별 날짜별 식단 JSON 스냅샷)
+-- 6. foods  (식품 영양성분 API 응답 스냅샷)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS foods (
+  id              BIGINT       NOT NULL AUTO_INCREMENT,
+  food_cd         VARCHAR(50)  NOT NULL,
+  food_nm_kr      VARCHAR(500) NOT NULL,
+  food_cat1_nm    VARCHAR(255)          DEFAULT NULL,
+  food_cat2_nm    VARCHAR(255)          DEFAULT NULL,
+  food_cat3_nm    VARCHAR(255)          DEFAULT NULL,
+  serving_size    VARCHAR(100)          DEFAULT NULL,
+  item_report_no  VARCHAR(100)          DEFAULT NULL,
+  maker_nm        VARCHAR(255)          DEFAULT NULL,
+  research_ymd    VARCHAR(20)           DEFAULT NULL,
+  update_date     VARCHAR(20)           DEFAULT NULL,
+  energy_kcal     DOUBLE                DEFAULT NULL,
+  carbohydrate_g  DOUBLE                DEFAULT NULL,
+  protein_g       DOUBLE                DEFAULT NULL,
+  fat_g           DOUBLE                DEFAULT NULL,
+  sugars_g        DOUBLE                DEFAULT NULL,
+  sodium_mg       DOUBLE                DEFAULT NULL,
+  raw_payload     JSON                  DEFAULT NULL,
+  source          VARCHAR(30)  NOT NULL DEFAULT 'FOOD_NTR_CPNT_DB',
+  created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_foods_food_cd (food_cd),
+  INDEX idx_foods_food_nm_kr (food_nm_kr)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- 7. diets  (사용자별 날짜별 식단 JSON 스냅샷)
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS diets (
   id                   BIGINT   NOT NULL AUTO_INCREMENT,
@@ -135,6 +166,9 @@ from medications;
 
 select *
 from user_medications;
+
+select *
+from foods;
 
 select *
 from diets;
