@@ -9,6 +9,7 @@ import ResetPasswordView from '../views/ResetPasswordView.vue'
 import CommunityView from '../views/CommunityView.vue'
 import PostDetailView from '../views/PostDetailView.vue'
 import PostEditView from '../views/PostEditView.vue'
+import MedicationTestView from '../views/MedicationTestView.vue'
 import { currentUser } from '../composables/useAuth.js'
 
 const requireLogin = (_to, _from, next) => {
@@ -73,6 +74,11 @@ const routes = [
     name: 'community-edit',
     component: PostEditView,
     beforeEnter: requireLogin,
+  },
+  {
+    path: '/medications',
+    name: 'medications',
+    component: MedicationTestView,
   },
   {
     path: '/:pathMatch(.*)*',

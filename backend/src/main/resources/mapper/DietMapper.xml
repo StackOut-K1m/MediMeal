@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.medimeal.backend.domain.diet.dao.DietDao">
+
+	<insert id="insertEmpty">
+		INSERT INTO diets (user_id, diet_date, consumed_foods, current_medications)
+		VALUES (#{userId}, #{dietDate}, JSON_ARRAY(), JSON_ARRAY())
+		ON DUPLICATE KEY UPDATE id = id
+	</insert>
+
+	<select id="findByUserIdAndDate" resultType="com.medimeal.backend.domain.diet.dto.DietRow">
+		SELECT id, user_id, diet_date, consumed_foods, current_medications
+		FROM diets
+		WHERE user_id = #{userId} AND diet_date = #{dietDate}
+		LIMIT 1
+	</select>
+
+	<update id="updateFoods">
+		UPDATE diets
+		SET consumed_foods = #{consumedFoods}
+		WHERE id = #{id}
+	</update>
+
+	<update id="updateMedications">
+		UPDATE diets
+		SET current_medications = #{currentMedications}
+		WHERE id = #{id}
+	</update>
+
+</mapper>
