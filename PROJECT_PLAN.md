@@ -16,6 +16,12 @@ MediMeal은 사용자가 자신의 식단을 기록하고, 건강 목표에 맞�
 - 프로필 정보 관리
 - 비밀번호 재설정 (이메일 링크 방식)
 - Spring Security 세션 기반 인증 (1단계 골격, 비밀번호 BCrypt 저장)
+- 식품영양성분 DB 검색/상세 조회
+- e약은요 약품 검색/상세 조회
+- 사용자별 복용 약물 등록/조회/삭제
+- 날짜별 식단 JSON 스냅샷
+- 커뮤니티 게시판/댓글
+- 식품·약물 공공 데이터 수동 적재 API
 
 ## 앞으로 만들 주요 기능
 
@@ -24,9 +30,8 @@ MediMeal은 사용자가 자신의 식단을 기록하고, 건강 목표에 맞�
 - 소셜 계정 연결/해제
 
 ### 식단 기록
-- 날짜별 식사 기록
+- 날짜별 식사 기록 UI 고도화
 - 아침/점심/저녁/간식 구분
-- 음식 검색 및 추가
 - 직접 음식 입력
 
 ### 영양 관리
@@ -37,7 +42,7 @@ MediMeal은 사용자가 자신의 식단을 기록하고, 건강 목표에 맞�
 ### 향후 확장
 - 식단 추천
 - 건강 목표별 가이드
-- 관리자용 음식 데이터 관리
+- 관리자용 데이터 적재 권한 강화
 - 챗봇 기반 식단 상담 및 자연어 기록
 
 ## 현재 유지해야 할 기준
@@ -45,10 +50,10 @@ MediMeal은 사용자가 자신의 식단을 기록하고, 건강 목표에 맞�
 - Frontend: Vue
 - DB: MySQL
 - 로그인/회원가입 기능은 현재 구조와 흐름을 유지한다.
-- DB는 현재 `users`, `user_profiles`, `social_accounts`를 기준으로 한다.
+- DB는 `schema.sql` 하나로 생성하며, 현재 `users`, `user_profiles`, `social_accounts`,
+  `foods`, `medications`, `user_medications`, `diets`, `posts`, `post_comments`를 기준으로 한다.
 
 ## 참고 자료
 - `MediMeal_1차_기획_초안.pdf`
 - `MediMeal_WBS_Gantt.xlsx`
 - `화면 설계 파일 초안.pdf`
-- 이전 markdown 자료: `docs/md_archive`

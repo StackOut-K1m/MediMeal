@@ -47,6 +47,7 @@
 import { watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import { logoutLocal } from '../api/authApi'
 import { currentUser, homeMessage, logout, providerLabel, setCurrentUser } from '../composables/useAuth'
 
 const route = useRoute()
@@ -67,7 +68,12 @@ function syncLoginQuery() {
   router.replace('/')
 }
 
-function handleLogout() {
+async function handleLogout() {
+  try {
+    await logoutLocal()
+  } catch {
+    // 로컬 로그아웃은 네트워크 상태와 무관하게 진행한다.
+  }
   logout()
   router.push('/')
 }

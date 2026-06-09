@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const api = axios.create({ baseURL: '/api' })
+export const api = axios.create({ baseURL: '/api' })
 
 export function getMyProfile(userId) {
   return api.get('/user/me', { params: { userId } })

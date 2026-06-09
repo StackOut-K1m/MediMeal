@@ -25,6 +25,12 @@
 | 비밀번호 재설정 | 이름 + 이메일 확인 후 재설정 링크 발송 |
 | 내 정보 조회 | 이름, 이메일, 로그인 방식, 건강 정보 표시 |
 | 내 정보 수정 | 닉네임, 전화번호, 인증 이메일, 생년월일, 성별, 키, 몸무게, 활동량, 목표, 알레르기 |
+| 식품 검색 / 상세 | DB에 적재된 식품영양성분 스냅샷 검색, 식품 코드 상세 조회 |
+| 약품 검색 / 상세 | DB에 적재된 e약은요 스냅샷 검색, 외부 API 상세 fallback |
+| 내 약 관리 | 사용자별 복용 약물 등록 / 목록 조회 / 삭제 |
+| 식단 스냅샷 | 날짜별 섭취 식품과 복용 약물을 JSON으로 저장 |
+| 커뮤니티 게시판 | 카테고리별 게시글 목록 / 상세 / 작성 / 수정 / 삭제 / 댓글 |
+| 데이터 적재 | 관리자용 수동 import API로 식품·약물 공공 데이터 upsert |
 
 ---
 
@@ -70,9 +76,8 @@
 
 ## 향후 예정 기능
 
-- 식단 기록 CRUD
-- 약물 / 영양제 복용 관리
 - 챗봇 기반 자연어 기록 입력
+- 식단 기록 UI 고도화
 - 주간 / 월간 루틴 요약
 
 ---
@@ -105,8 +110,17 @@ npm run dev
   - `users` — 사이트·소셜 사용자 통합 (소셜은 password NULL)
   - `user_profiles` — 선택적 프로필 정보 (users와 1:1, id FK)
   - `social_accounts` — 소셜 계정 연결 (provider + provider_user_id)
+  - `foods` — 식품영양성분 API 응답 스냅샷
+  - `medications` — e약은요 API 응답 스냅샷
+  - `user_medications` — 사용자별 등록 약물
+  - `diets` — 사용자별 날짜별 식품/약물 JSON 스냅샷
+  - `posts` — 커뮤니티 게시글
+  - `post_comments` — 게시글 댓글
 - **신규 DB 설정**: `backend/src/main/resources/schema.sql` 실행
 - **SQL 관리**: DAO는 `@Mapper` 인터페이스, SQL은 `backend/src/main/resources/mapper/*.xml`에 분리
+- **데이터 적재**:
+  - `POST /api/admin/import/foods?size=100`
+  - `POST /api/admin/import/medications?size=100`
 
 ---
 
@@ -117,3 +131,34 @@ npm run dev
 - **소셜 로그인**: 백엔드 OAuth → `/?login=success&userId=...&provider=...` 리다이렉트 → `localStorage` 저장
 - **비밀번호 재설정**: `POST /api/auth/forgot-password` → 재설정 링크 발송 → `/reset-password?token=...` → `POST /api/auth/reset-password`
 - **식별자**: 모든 프로필 API는 `email` 대신 `userId` 사용 (소셜 계정 이메일 null 대응)
+
+---
+
+## 주요 API
+
+| Method | URL | 설명 |
+|---|---|---|
+| POST | `/api/auth/signup` | 회원가입 |
+| POST | `/api/auth/login` | 로그인 |
+| POST | `/api/auth/logout` | 로그아웃 |
+| GET | `/api/user/me?userId=` | 내 정보 조회 |
+| PUT | `/api/user/me` | 내 정보 수정 |
+| GET | `/api/foods/search?keyword=&page=&size=` | 식품 검색 |
+| GET | `/api/foods/{foodId}` | 식품 상세 |
+| GET | `/api/foods/external/{foodCd}` | 식품 코드 상세 |
+| GET | `/api/medications/search?itemName=&page=&size=` | 약품 검색 |
+| GET | `/api/medications/{itemSeq}` | 약품 상세 |
+| GET | `/api/users/{userId}/medications` | 내 약 목록 |
+| POST | `/api/users/{userId}/medications` | 내 약 등록 |
+| DELETE | `/api/users/{userId}/medications/{userMedicationId}` | 내 약 삭제 |
+| GET | `/api/diets/{userId}?date=` | 날짜별 식단 조회 |
+| POST | `/api/diets/{userId}/foods` | 식품 추가 |
+| POST | `/api/diets/{userId}/medications` | 약물 추가 |
+| GET | `/api/posts` | 게시글 목록 |
+| GET | `/api/posts/{postId}` | 게시글 상세 |
+| POST | `/api/posts` | 게시글 작성 |
+| PUT | `/api/posts/{postId}` | 게시글 수정 |
+| DELETE | `/api/posts/{postId}?userId=` | 게시글 삭제 |
+| GET | `/api/posts/{postId}/comments` | 댓글 목록 |
+| POST | `/api/posts/{postId}/comments` | 댓글 작성 |
+| DELETE | `/api/posts/{postId}/comments/{commentId}?userId=` | 댓글 삭제 |

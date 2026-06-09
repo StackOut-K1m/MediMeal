@@ -33,8 +33,160 @@ mysql -u ssafy -p < backend/src/main/resources/schema.sql
 | `users` | 사이트 계정 + 소셜 로그인 공통 사용자 |
 | `user_profiles` | 사용자 건강 정보와 비밀번호 찾기용 연락 이메일 |
 | `social_accounts` | 카카오·네이버·구글 연동 정보 |
+| `foods` | 식품 영양성분 데이터 |
+| `medications` | 의약품 개요 데이터 |
+| `user_medications` | 사용자별 복용 약물 |
+| `diets` | 사용자별 날짜별 식단 JSON 스냅샷 |
+| `posts` | 커뮤니티 게시글 |
+| `post_comments` | 커뮤니티 댓글 |
 
 `schema.sql` 마지막에는 생성된 테이블을 확인하기 위한 `select * from ...` 쿼리가 포함되어 있습니다.
+
+### 2.1 PowerShell에서 스키마 실행
+
+PowerShell에서 프로젝트 루트로 이동합니다.
+
+```powershell
+cd "C:\Users\jk007\OneDrive\바탕 화면\원본\medimeal_final_gwangju_02_kl-master"
+```
+
+MySQL CLI가 `PATH`에 잡혀 있으면 아래 명령을 실행합니다.
+
+```powershell
+Get-Content backend\src\main\resources\schema.sql |
+  mysql --default-character-set=utf8mb4 -u ssafy -p
+```
+
+비밀번호는 로컬 설정 기준 `ssafy`입니다.
+
+`mysql` 명령을 찾지 못하면 MySQL 실행 파일 경로를 직접 지정합니다.
+
+```powershell
+Get-Content backend\src\main\resources\schema.sql |
+  & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" --default-character-set=utf8mb4 -u ssafy -p
+```
+
+> `schema.sql`은 전체 초기화용 파일입니다. 실행 시 기존 `medimeal` 테이블을 `DROP TABLE` 후 다시 생성하므로 기존 데이터가 삭제됩니다.
+
+### 2.2 식품/약물 데이터 적재
+
+데이터 적재는 백엔드 실행만으로 자동 수행되지 않습니다.
+관리자/개발자가 아래 API를 명시적으로 호출해야 합니다.
+
+먼저 백엔드를 실행합니다.
+
+```powershell
+cd backend
+.\mvnw spring-boot:run
+```
+
+컴파일만 확인하려면 다음을 사용합니다.
+
+```powershell
+.\mvnw -DskipTests compile
+```
+
+식품 데이터를 적재합니다.
+
+```powershell
+Invoke-RestMethod -Method Post "http://localhost:8080/api/admin/import/foods?size=100"
+```
+
+약물 데이터를 적재합니다.
+
+```powershell
+Invoke-RestMethod -Method Post "http://localhost:8080/api/admin/import/medications?size=100"
+```
+
+`size=100`은 전체 100개만 가져온다는 뜻이 아닙니다.
+외부 API를 한 번 호출할 때 100개씩 가져오며, 전체 페이지를 순회합니다.
+
+### 2.3 적재 상태 확인
+
+MySQL에서 적재 건수를 확인합니다.
+
+```sql
+SELECT COUNT(*) FROM medimeal.foods;
+SELECT COUNT(*) FROM medimeal.medications;
+```
+
+테이블 용량은 다음 SQL로 확인할 수 있습니다.
+
+```sql
+SELECT
+  table_name,
+  table_rows,
+  ROUND((data_length + index_length) / 1024 / 1024, 2) AS size_mb
+FROM information_schema.tables
+WHERE table_schema = 'medimeal'
+  AND table_name IN ('foods', 'medications', 'user_medications', 'diets');
+```
+
+### 2.4 검색 API 동작 기준
+
+현재 일반 검색 API는 DB를 기준으로 조회합니다.
+
+```http
+GET /api/foods/search?keyword=닭가슴살&page=1&size=20
+GET /api/medications/search?itemName=타이레놀&page=1&size=10
+```
+
+따라서 import를 하지 않았거나 중간까지만 한 경우, DB에 저장된 범위 안에서만 검색 결과가 나옵니다.
+
+식품 import는 `upsert` 방식입니다.
+중간에 중단해도 이미 저장된 `food_cd`는 중복 삽입되지 않습니다.
+다만 재실행 시 현재 구현은 1페이지부터 다시 순회합니다.
+
+### 2.5 데이터 저장 방식
+
+`medications` 테이블에는 e약은요 API의 주요 필드를 저장합니다.
+
+대표 필드:
+
+- `item_seq`
+- `entp_name`
+- `item_name`
+- `efcy_qesitm`
+- `use_method_qesitm`
+- `atpn_warn_qesitm`
+- `atpn_qesitm`
+- `intrc_qesitm`
+- `se_qesitm`
+- `deposit_method_qesitm`
+- `open_de`
+- `update_de`
+
+`foods` 테이블에는 자주 쓰는 핵심 필드를 컬럼으로 저장합니다.
+
+대표 필드:
+
+- `food_cd`
+- `food_nm_kr`
+- `food_cat1_nm`
+- `food_cat2_nm`
+- `food_cat3_nm`
+- `serving_size`
+- `item_report_no`
+- `maker_nm`
+- `research_ymd`
+- `update_date`
+- `energy_kcal`
+- `carbohydrate_g`
+- `protein_g`
+- `fat_g`
+- `sugars_g`
+- `sodium_mg`
+- `raw_payload`
+
+주의: 현재 `raw_payload`는 API 원본 전체 필드가 아니라, 서버 DTO에 매핑된 필드 중심으로 저장됩니다.
+외부 API 원본 전체 컬럼 보존이 필요하면 `raw_payload` 저장 방식을 별도로 보강해야 합니다.
+
+### 2.6 주의사항
+
+- 현재 `/api/admin/import/**` API는 실제 관리자 권한 검사를 하지 않습니다.
+- URL을 알고 있으면 호출할 수 있으므로 외부에 노출된 환경에서는 사용하면 안 됩니다.
+- 운영 전에는 관리자 권한, 토큰, 또는 내부망 제한이 필요합니다.
+- 전체 식품 데이터는 양이 많아 적재 시간이 길고 DB 용량이 커질 수 있습니다.
 
 ---
 

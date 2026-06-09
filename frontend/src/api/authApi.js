@@ -47,6 +47,13 @@ export async function resetPassword(token, newPassword) {
   return response.json()
 }
 
+export async function logoutLocal() {
+  const response = await fetch('/api/auth/logout', {
+    method: 'POST',
+  })
+  return response.ok
+}
+
 export async function confirmNaverSignup(token) {
   const response = await fetch(`/api/auth/naver/signup/confirm?token=${encodeURIComponent(token)}`, {
     method: 'POST',

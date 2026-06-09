@@ -10,6 +10,8 @@ CREATE DATABASE IF NOT EXISTS medimeal
 
 USE medimeal;
 
+DROP TABLE IF EXISTS post_comments;
+DROP TABLE IF EXISTS posts;
 DROP TABLE IF EXISTS diets;
 DROP TABLE IF EXISTS user_medications;
 DROP TABLE IF EXISTS medications;
@@ -137,7 +139,41 @@ CREATE TABLE IF NOT EXISTS foods (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
--- 7. diets  (사용자별 날짜별 식단 JSON 스냅샷)
+-- 7. posts  (건강 커뮤니티 게시글)
+--   category: DIET | QUESTION | REVIEW | INFO | CHAT | FEEDBACK
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS posts (
+  id          BIGINT       NOT NULL AUTO_INCREMENT,
+  user_id     BIGINT       NOT NULL,
+  category    VARCHAR(20)  NOT NULL DEFAULT 'CHAT',
+  title       VARCHAR(200) NOT NULL,
+  content     TEXT         NOT NULL,
+  view_count  INT          NOT NULL DEFAULT 0,
+  created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  INDEX idx_posts_category (category),
+  INDEX idx_posts_created_at (created_at),
+  CONSTRAINT fk_posts_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- 8. post_comments  (게시글 댓글)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS post_comments (
+  id          BIGINT        NOT NULL AUTO_INCREMENT,
+  post_id     BIGINT        NOT NULL,
+  user_id     BIGINT        NOT NULL,
+  content     VARCHAR(1000) NOT NULL,
+  created_at  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  INDEX idx_comments_post_id (post_id),
+  CONSTRAINT fk_comments_post FOREIGN KEY (post_id) REFERENCES posts (id) ON DELETE CASCADE,
+  CONSTRAINT fk_comments_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- 9. diets  (사용자별 날짜별 식단 JSON 스냅샷)
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS diets (
   id                   BIGINT   NOT NULL AUTO_INCREMENT,
@@ -171,4 +207,12 @@ select *
 from foods;
 
 select *
+from posts;
+
+select *
+from post_comments;
+
+select *
 from diets;
+
+-- UPDATE users SET role = 'ADMIN' WHERE id = 1;

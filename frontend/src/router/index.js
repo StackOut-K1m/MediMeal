@@ -7,6 +7,9 @@ import ProfileEditView from '../views/ProfileEditView.vue'
 import ForgotPasswordView from '../views/ForgotPasswordView.vue'
 import ResetPasswordView from '../views/ResetPasswordView.vue'
 import MedicationTestView from '../views/MedicationTestView.vue'
+import CommunityView from '../views/CommunityView.vue'
+import PostDetailView from '../views/PostDetailView.vue'
+import PostEditView from '../views/PostEditView.vue'
 import { currentUser } from '../composables/useAuth.js'
 
 const routes = [
@@ -50,6 +53,32 @@ const routes = [
     path: '/medications',
     name: 'medications',
     component: MedicationTestView,
+  },
+  {
+    path: '/community',
+    name: 'community',
+    component: CommunityView,
+  },
+  {
+    path: '/community/write',
+    name: 'post-write',
+    component: PostEditView,
+    beforeEnter: (_to, _from, next) => {
+      currentUser.value ? next() : next('/login')
+    },
+  },
+  {
+    path: '/community/:id',
+    name: 'post-detail',
+    component: PostDetailView,
+  },
+  {
+    path: '/community/:id/edit',
+    name: 'post-edit',
+    component: PostEditView,
+    beforeEnter: (_to, _from, next) => {
+      currentUser.value ? next() : next('/login')
+    },
   },
   {
     path: '/:pathMatch(.*)*',
