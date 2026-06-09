@@ -6,6 +6,7 @@
     </RouterLink>
     <nav class="site-nav">
       <RouterLink to="/community">게시판</RouterLink>
+      <RouterLink to="/diet">식단</RouterLink>
       <RouterLink to="/medications">약물</RouterLink>
       <template v-if="currentUser">
         <RouterLink class="nav-profile" to="/profile">{{ currentUser.name }}님</RouterLink>

@@ -29,7 +29,9 @@
 | 약품 검색 / 상세 | DB에 적재된 e약은요 스냅샷 검색, 외부 API 상세 fallback |
 | 내 약 관리 | 사용자별 복용 약물 등록 / 목록 조회 / 삭제 |
 | 식단 스냅샷 | 날짜별 섭취 식품과 복용 약물을 JSON으로 저장 |
+| 식단 음식 기록 | 날짜별 끼니(아침/점심/저녁/간식)·수량 음식 등록 / 삭제, 하루 영양 합계 표시 |
 | 커뮤니티 게시판 | 카테고리별 게시글 목록 / 상세 / 작성 / 수정 / 삭제 / 댓글 |
+| 관리자 권한 | `role`(USER / ADMIN) 기반 — 관리자는 커뮤니티 글·댓글 관리 |
 | 데이터 적재 | 관리자용 수동 import API로 식품·약물 공공 데이터 upsert |
 
 ---
@@ -107,7 +109,7 @@ npm run dev
 
 - **연결 정보**: `jdbc:mysql://localhost:3306/medimeal` (계정: `ssafy` / `ssafy`)
 - **테이블**:
-  - `users` — 사이트·소셜 사용자 통합 (소셜은 password NULL)
+  - `users` — 사이트·소셜 사용자 통합 (소셜은 password NULL, `role` 컬럼: USER / ADMIN)
   - `user_profiles` — 선택적 프로필 정보 (users와 1:1, id FK)
   - `social_accounts` — 소셜 계정 연결 (provider + provider_user_id)
   - `foods` — 식품영양성분 API 응답 스냅샷
@@ -127,7 +129,7 @@ npm run dev
 ## 인증 흐름
 
 - **사이트 회원가입**: `POST /api/auth/signup` → 인증 메일 발송 → `/api/auth/verify?token=...` → 사용자 생성
-- **사이트 로그인**: `POST /api/auth/login` → 응답에 `userId` 포함 → `localStorage` 저장
+- **사이트 로그인**: `POST /api/auth/login` → 응답에 `userId`·`role` 포함 → `localStorage` 저장 (소셜 로그인은 아직 role 미포함)
 - **소셜 로그인**: 백엔드 OAuth → `/?login=success&userId=...&provider=...` 리다이렉트 → `localStorage` 저장
 - **비밀번호 재설정**: `POST /api/auth/forgot-password` → 재설정 링크 발송 → `/reset-password?token=...` → `POST /api/auth/reset-password`
 - **식별자**: 모든 프로필 API는 `email` 대신 `userId` 사용 (소셜 계정 이메일 null 대응)
@@ -152,7 +154,8 @@ npm run dev
 | POST | `/api/users/{userId}/medications` | 내 약 등록 |
 | DELETE | `/api/users/{userId}/medications/{userMedicationId}` | 내 약 삭제 |
 | GET | `/api/diets/{userId}?date=` | 날짜별 식단 조회 |
-| POST | `/api/diets/{userId}/foods` | 식품 추가 |
+| POST | `/api/diets/{userId}/foods` | 식품 추가 (body: date, foodId, time, quantity) |
+| DELETE | `/api/diets/{userId}/foods/{entryId}?date=` | 식품 항목 삭제 |
 | POST | `/api/diets/{userId}/medications` | 약물 추가 |
 | GET | `/api/posts` | 게시글 목록 |
 | GET | `/api/posts/{postId}` | 게시글 상세 |

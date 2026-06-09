@@ -244,6 +244,7 @@ async function login() {
         email:    result.email,
         provider: result.provider,
         userId:   result.userId ? Number(result.userId) : null,
+        role:     result.role || 'USER',
       })
       homeMessage.value = result.message
       router.push('/')

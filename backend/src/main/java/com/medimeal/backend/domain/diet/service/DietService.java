@@ -2,8 +2,11 @@ package com.medimeal.backend.domain.diet.service;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +27,7 @@ public class DietService {
 	private static final String FOOD_SOURCE = "food";
 	private static final String MEDICATION_SOURCE = "medication";
 	private static final String AUTO_MEDICATION_TIME = "daily";
+	private static final Set<String> MEAL_TYPES = Set.of("BREAKFAST", "LUNCH", "DINNER", "SNACK");
 
 	private final DietDao dietDao;
 	private final DietJsonService dietJsonService;
@@ -61,12 +65,30 @@ public class DietService {
 		if (request.foodId() == null || request.foodId() <= 0) {
 			throw new IllegalArgumentException("foodId is required.");
 		}
+		String mealType = requireMealType(request.time());
+		double quantity = normalizeQuantity(request.quantity());
 
 		DietRow row = getOrCreateRow(userId, date);
 		List<DietJsonEntry> foods = new ArrayList<>(dietJsonService.readEntries(row.getConsumedFoods()));
-		foods.add(new DietJsonEntry(normalizeTime(request.time()), FOOD_SOURCE, dietFoodClient.getFoodData(request.foodId())));
+		Map<String, Object> foodData = new LinkedHashMap<>(dietFoodClient.getFoodData(request.foodId()));
+		foodData.put("entryId", UUID.randomUUID().toString());
+		foodData.put("quantity", quantity);
+		foods.add(new DietJsonEntry(mealType, FOOD_SOURCE, foodData));
 		dietDao.updateFoods(row.getId(), dietJsonService.writeEntries(foods));
 		return getDiet(userId, date);
+	}
+
+	@Transactional
+	public DietResponse deleteFood(Long userId, LocalDate date, String entryId) {
+		requireUserId(userId);
+		LocalDate dietDate = requireDate(date);
+		String targetId = requireText(entryId, "entryId");
+
+		DietRow row = getOrCreateRow(userId, dietDate);
+		List<DietJsonEntry> foods = new ArrayList<>(dietJsonService.readEntries(row.getConsumedFoods()));
+		foods.removeIf(entry -> entry.data() != null && targetId.equals(entry.data().get("entryId")));
+		dietDao.updateFoods(row.getId(), dietJsonService.writeEntries(foods));
+		return getDiet(userId, dietDate);
 	}
 
 	@Transactional
@@ -144,5 +166,22 @@ public class DietService {
 
 	private String normalizeTime(String time) {
 		return time == null || time.isBlank() ? "" : time.trim();
+	}
+
+	private String requireMealType(String mealType) {
+		String normalized = requireText(mealType, "mealType");
+		if (!MEAL_TYPES.contains(normalized)) {
+			throw new IllegalArgumentException("mealType must be one of " + MEAL_TYPES + ".");
+		}
+
+		return normalized;
+	}
+
+	private double normalizeQuantity(Double quantity) {
+		if (quantity == null || quantity <= 0) {
+			return 1.0;
+		}
+
+		return quantity;
 	}
 }

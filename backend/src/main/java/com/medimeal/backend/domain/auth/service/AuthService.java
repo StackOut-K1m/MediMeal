@@ -104,13 +104,15 @@ public class AuthService {
 
 		String name = userDao.findNameByEmail(request.getEmail());
 		Long userId = userDao.findIdByEmail(request.getEmail());
+		String role = userDao.findRoleByEmail(request.getEmail());
 		return Map.of(
 			"authenticated", "true",
 			"message", name + "님, 환영합니다.",
 			"name", name,
 			"email", request.getEmail(),
 			"provider", "LOCAL",
-			"userId", String.valueOf(userId)
+			"userId", String.valueOf(userId),
+			"role", role == null ? "USER" : role
 		);
 	}
 

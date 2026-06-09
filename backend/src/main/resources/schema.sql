@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS users (
   email             VARCHAR(255)          DEFAULT NULL,        -- 소셜은 null 가능
   password          VARCHAR(255)          DEFAULT NULL,        -- 소셜은 null
   name              VARCHAR(100) NOT NULL,
+  role              VARCHAR(20)  NOT NULL DEFAULT 'USER',        -- USER | ADMIN
   profile_image_url VARCHAR(500)          DEFAULT NULL,
   created_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),

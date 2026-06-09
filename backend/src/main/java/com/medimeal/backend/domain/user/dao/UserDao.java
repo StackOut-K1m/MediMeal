@@ -19,6 +19,8 @@ public interface UserDao {
 
 	Long findIdByEmail(@Param("email") String email);
 
+	String findRoleByEmail(@Param("email") String email);
+
 	void updateSocialUser(@Param("userId") long userId, @Param("email") String email,
 		@Param("name") String name, @Param("profileImageUrl") String profileImageUrl);
 

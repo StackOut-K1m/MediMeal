@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.Map;
 
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,6 +39,15 @@ public class DietController {
 	@PostMapping("/{userId}/foods")
 	public DietResponse addFood(@PathVariable Long userId, @RequestBody AddDietFoodRequest request) {
 		return dietService.addFood(userId, request);
+	}
+
+	@DeleteMapping("/{userId}/foods/{entryId}")
+	public DietResponse deleteFood(
+		@PathVariable Long userId,
+		@PathVariable String entryId,
+		@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date
+	) {
+		return dietService.deleteFood(userId, date, entryId);
 	}
 
 	@PostMapping("/{userId}/medications")

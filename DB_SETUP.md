@@ -42,6 +42,17 @@ mysql -u ssafy -p < backend/src/main/resources/schema.sql
 
 `schema.sql` 마지막에는 생성된 테이블을 확인하기 위한 `select * from ...` 쿼리가 포함되어 있습니다.
 
+> `users` 테이블에는 관리자 권한용 `role` 컬럼(`USER` 기본 / `ADMIN`)이 포함되어 있습니다. 관리자 지정 방법은 [docs/ADMIN_ROLE.md](docs/ADMIN_ROLE.md)를 참고하세요.
+
+#### 기존 DB에 role 컬럼 추가 (이미 운영 중인 경우)
+
+`role` 컬럼이 없는 기존 DB는 새로 `schema.sql`을 돌리지 않고 아래 마이그레이션만 1회 실행하면 됩니다.
+
+```sql
+ALTER TABLE users ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT 'USER' AFTER name;
+UPDATE users SET role = 'ADMIN' WHERE id = 1;   -- 관리자로 만들 계정 id
+```
+
 ### 2.1 PowerShell에서 스키마 실행
 
 PowerShell에서 프로젝트 루트로 이동합니다.

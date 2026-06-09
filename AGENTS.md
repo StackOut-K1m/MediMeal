@@ -30,7 +30,7 @@ domain/social/service/     SocialAccountService.java
 domain/social/dao/         SocialAccountDao.java
 domain/user/controller/    UserController.java             — GET/PUT /api/user/me
 domain/user/service/       UserService.java
-domain/user/dao/           UserDao.java                   — @Mapper, users 테이블 (insert는 UserInsert로 생성 id 회수)
+domain/user/dao/           UserDao.java                   — @Mapper, users 테이블 (insert는 UserInsert로 생성 id 회수, findRoleByEmail로 role 조회)
                            UserProfilesDao.java            — @Mapper, user_profiles upsert·initContactEmail
 domain/user/dto/           UserProfileResponse, UpdateProfileRequest, UserInsert
 domain/food/controller/    FoodController.java             — 식품 검색·상세 조회
@@ -44,8 +44,11 @@ domain/medication/service/ MedicationService.java          — DB 검색 + 외�
                            MedicationApiClient.java        — e약은요 공공 API 호출
                            MedicationImportService.java    — 공공 API → medications upsert
 domain/medication/dao/     MedicationDao.java              — @Mapper, medications/user_medications
-domain/diet/controller/    DietController.java             — 날짜별 식단 JSON 스냅샷 관리
-domain/diet/service/       DietService.java, DietJsonService.java, DietContextBuilder.java
+domain/diet/controller/    DietController.java             — 날짜별 식단 조회·음식 추가/삭제·약물 추가/동기화
+domain/diet/service/       DietService.java                — 음식 addFood(끼니·수량·entryId)/deleteFood, 약물 추가/동기화
+                           DietJsonService.java, DietContextBuilder.java
+domain/diet/client/        FoodServiceDietClient.java      — FoodService로 실제 음식 영양 스냅샷 조회
+                           MedicationServiceDietClient.java · UserServiceDietClient.java
 domain/community/controller/
                            CommunityController.java        — 게시글·댓글 API
 domain/community/service/  PostService.java                — 게시글/댓글 검증·권한 확인
@@ -55,20 +58,24 @@ resources/mapper/          UserMapper.xml · UserProfilesMapper.xml · SocialAcc
                            FoodMapper.xml · MedicationMapper.xml · DietMapper.xml
                            PostMapper.xml · CommentMapper.xml
 global/config/             SecurityConfig.java            — SecurityFilterChain, PasswordEncoder(BCrypt)
+global/exception/          GlobalExceptionHandler.java    — IllegalArgumentException → HTTP 400 (@RestControllerAdvice)
 ```
+
+> 기능별 상세: [docs/DIET_FOOD_LOG.md](docs/DIET_FOOD_LOG.md)(식단 음식 기록), [docs/ADMIN_ROLE.md](docs/ADMIN_ROLE.md)(관리자 권한)
 
 ## 프론트엔드 구조
 
 `frontend/src/`
 
 ```
-router/index.js               — / · /login · /forgot-password · /reset-password · /profile · /profile/edit · /medications · /community/*
+router/index.js               — / · /login · /forgot-password · /reset-password · /profile · /profile/edit · /medications · /diet · /community/*
 composables/useAuth.js        — 싱글턴: currentUser(userId 포함), setCurrentUser, logout, updateName
 composables/useProfile.js     — 싱글턴: profile, fetchProfile(userId), saveProfile(userId, data)
 composables/useCommunity.js   — 게시글 목록·상세·댓글 상태와 API 호출
 api/authApi.js                — /api/auth/* (fetch), requestPasswordReset, resetPassword 포함
 api/userApi.js                — /api/user/me (axios)
 api/medicationApi.js          — /api/medications, /api/users/{userId}/medications
+api/dietApi.js                — /api/foods/search, /api/diets/{userId}(조회·음식 추가/삭제)
 api/communityApi.js           — /api/posts, /api/posts/{postId}/comments
 views/HomeView.vue            — OAuth 쿼리 파싱 → localStorage
 views/LoginView.vue           — 로그인·회원가입 + 비밀번호 찾기 링크
@@ -77,6 +84,7 @@ views/ResetPasswordView.vue   — 새 비밀번호 입력 (?token=)
 views/ProfileView.vue         — 내 정보 조회
 views/ProfileEditView.vue     — 내 정보 수정
 views/MedicationTestView.vue  — 약품 검색·상세·내 약 등록 테스트 화면
+views/DietView.vue            — 날짜별 끼니(아침/점심/저녁/간식)·수량 음식 등록/삭제, 하루 영양 합계
 views/CommunityView.vue       — 게시글 목록
 views/PostDetailView.vue      — 게시글 상세·댓글
 views/PostEditView.vue        — 게시글 작성·수정
@@ -89,7 +97,7 @@ components/common/            — AppHeader.vue, AppFooter.vue
 ## DB 테이블
 
 ```
-users             id, email(null가능), password(null가능), name, profile_image_url, created_at
+users             id, email(null가능), password(null가능), name, role(USER|ADMIN), profile_image_url, created_at
 user_profiles     id(PK+FK), nickname, phone, birth_date, gender, height, weight,
                   activity_level, health_goal, allergy, contact_email, updated_at
 social_accounts   id, user_id(FK), provider, provider_user_id, email, created_at
@@ -118,7 +126,7 @@ post_comments     id, post_id(FK), user_id(FK), content, created_at
 | Method | URL | 설명 |
 |---|---|---|
 | POST | `/api/auth/signup` | 회원가입 |
-| POST | `/api/auth/login` | 로그인 (userId 포함 응답) |
+| POST | `/api/auth/login` | 로그인 (userId·role 포함 응답) |
 | POST | `/api/auth/logout` | 로그아웃 (Spring Security 처리) |
 | GET | `/api/auth/verify?token=` | 사이트 회원가입 이메일 인증 |
 | POST | `/api/auth/forgot-password` | 비밀번호 재설정 요청 (body: name, email) |
@@ -135,7 +143,8 @@ post_comments     id, post_id(FK), user_id(FK), content, created_at
 | POST | `/api/users/{userId}/medications` | 내 약 등록 |
 | DELETE | `/api/users/{userId}/medications/{userMedicationId}` | 내 약 삭제 |
 | GET | `/api/diets/{userId}?date=` | 날짜별 식단 조회 |
-| POST | `/api/diets/{userId}/foods` | 식단에 식품 추가 |
+| POST | `/api/diets/{userId}/foods` | 식단에 식품 추가 (body: date, foodId, time, quantity) |
+| DELETE | `/api/diets/{userId}/foods/{entryId}?date=` | 식단 음식 항목 삭제 |
 | POST | `/api/diets/{userId}/medications` | 식단에 약물 추가 |
 | POST | `/api/diets/{userId}/medications/sync?date=` | 내 약 목록을 식단에 동기화 |
 | GET | `/api/diets/{userId}/context?date=` | 식단/프로필 컨텍스트 문자열 |
@@ -155,6 +164,7 @@ post_comments     id, post_id(FK), user_id(FK), content, created_at
 - 비밀번호는 `BCryptPasswordEncoder`로 암호화 저장. 기존 평문은 로그인 성공 시 BCrypt로 자동 마이그레이션
 - `POST /api/auth/login` 성공 시 `SecurityContext`를 세션에 저장 → `JSESSIONID` 쿠키 발급
 - 접근 제어는 현재 `anyRequest().permitAll()` (기존 흐름 유지), 엔드포인트 보호는 다음 단계에서 강화
+- 관리자 권한: `users.role`(USER|ADMIN)을 로그인 응답에 실어 프론트에서 `role === 'ADMIN'`으로 UI 노출. 서버측 인가는 아직 미적용 (사이트 로그인만 role 포함). 상세 [docs/ADMIN_ROLE.md](docs/ADMIN_ROLE.md)
 - CSRF 비활성화 (REST + SPA). 커스텀 OAuth(`/oauth2/**`)는 `oauth2-client` 미사용으로 충돌 없음
 
 ## 실행 및 검증

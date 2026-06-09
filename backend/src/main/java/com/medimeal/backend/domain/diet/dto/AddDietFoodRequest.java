@@ -5,6 +5,7 @@ import java.time.LocalDate;
 public record AddDietFoodRequest(
 	LocalDate date,
 	Long foodId,
-	String time
+	String time,
+	Double quantity
 ) {
 }

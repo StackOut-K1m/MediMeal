@@ -7,6 +7,7 @@ import ProfileEditView from '../views/ProfileEditView.vue'
 import ForgotPasswordView from '../views/ForgotPasswordView.vue'
 import ResetPasswordView from '../views/ResetPasswordView.vue'
 import MedicationTestView from '../views/MedicationTestView.vue'
+import DietView from '../views/DietView.vue'
 import CommunityView from '../views/CommunityView.vue'
 import PostDetailView from '../views/PostDetailView.vue'
 import PostEditView from '../views/PostEditView.vue'
@@ -53,6 +54,14 @@ const routes = [
     path: '/medications',
     name: 'medications',
     component: MedicationTestView,
+  },
+  {
+    path: '/diet',
+    name: 'diet',
+    component: DietView,
+    beforeEnter: (_to, _from, next) => {
+      currentUser.value ? next() : next('/login')
+    },
   },
   {
     path: '/community',

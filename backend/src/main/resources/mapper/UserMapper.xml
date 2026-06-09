@@ -26,6 +26,10 @@
 		SELECT id FROM users WHERE email = #{email} LIMIT 1
 	</select>
 
+	<select id="findRoleByEmail" resultType="string">
+		SELECT role FROM users WHERE email = #{email} LIMIT 1
+	</select>
+
 	<update id="updateSocialUser">
 		UPDATE users
 		SET email = COALESCE(#{email}, email),
