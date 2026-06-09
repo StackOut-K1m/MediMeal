@@ -167,4 +167,4 @@ from post_comments;
 -- 관리자 지정: 위 스키마로 생성한 뒤, 특정 계정을 관리자로 승격하려면 아래를 실행.
 --   (관리자 가입 화면은 두지 않고 DB에서 직접 지정하는 것이 안전하다)
 -- ------------------------------------------------------------
--- UPDATE users SET role = 'ADMIN' WHERE email = 'admin@example.com';
+-- UPDATE users SET role = 'ADMIN' WHERE id = 1;
