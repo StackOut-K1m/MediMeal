@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -47,27 +46,22 @@ public class CommunityController {
 		return postService.getPost(postId);
 	}
 
-	// 작성자는 클라이언트 값이 아니라 검증된 JWT 토큰의 userId(principal)로 식별한다.
 	@PostMapping
-	public PostDetail createPost(
-		@AuthenticationPrincipal Long userId,
-		@RequestBody PostCreateRequest request
-	) {
-		return postService.createPost(userId, request);
+	public PostDetail createPost(@RequestBody PostCreateRequest request) {
+		return postService.createPost(request.getUserId(), request);
 	}
 
 	@PutMapping("/{postId}")
 	public PostDetail updatePost(
-		@AuthenticationPrincipal Long userId,
 		@PathVariable Long postId,
 		@RequestBody PostUpdateRequest request
 	) {
-		return postService.updatePost(userId, postId, request);
+		return postService.updatePost(request.getUserId(), postId, request);
 	}
 
 	@DeleteMapping("/{postId}")
 	public Map<String, String> deletePost(
-		@AuthenticationPrincipal Long userId,
+		@RequestParam Long userId,
 		Authentication authentication,
 		@PathVariable Long postId
 	) {
@@ -82,16 +76,15 @@ public class CommunityController {
 
 	@PostMapping("/{postId}/comments")
 	public CommentResponse addComment(
-		@AuthenticationPrincipal Long userId,
 		@PathVariable Long postId,
 		@RequestBody CommentCreateRequest request
 	) {
-		return postService.addComment(userId, postId, request);
+		return postService.addComment(request.getUserId(), postId, request);
 	}
 
 	@DeleteMapping("/{postId}/comments/{commentId}")
 	public Map<String, String> deleteComment(
-		@AuthenticationPrincipal Long userId,
+		@RequestParam Long userId,
 		Authentication authentication,
 		@PathVariable Long postId,
 		@PathVariable Long commentId

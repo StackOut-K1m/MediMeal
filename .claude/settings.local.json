@@ -6,31 +6,7 @@
       "Bash(Select-Object Name, PSIsContainer)",
       "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\jk007\\\\OneDrive\\\\바탕 화면\\\\원본\\\\medimeal_final_gwangju_02_kl-master\")",
       "Bash(xargs wc -l)",
-      "Bash(dir C:\\\\Users\\\\jk007\\\\OneDrive\\\\바탕 화면\\\\원본\\\\medimeal_final_gwangju_02_kl-master *)",
-      "PowerShell($lab = \"C:\\\\Users\\\\jk007\\\\OneDrive\\\\바탕 화면\\\\ssafy공부파일\\\\live_coding-master\\\\11_advanced\\\\FWA_02_JWT_lab\"; & \"$lab\\\\mvnw.cmd\" -f \"$lab\\\\pom.xml\" -q -DskipTests compile 2>&1 | Select-Object -Last 40)",
-      "PowerShell($lab = \"C:\\\\Users\\\\jk007\\\\OneDrive\\\\바탕 화면\\\\ssafy공부파일\\\\live_coding-master\\\\11_advanced\\\\FWA_02_JWT_lab\"; & \"$lab\\\\mvnw.cmd\" -f \"$lab\\\\pom.xml\" -DskipTests compile 2>&1 | Select-String -Pattern \"BUILD SUCCESS|BUILD FAILURE|ERROR\" | Select-Object -Last 10)",
-      "PowerShell($bytes = New-Object byte[] 48; [System.Security.Cryptography.RandomNumberGenerator]::Create\\(\\).GetBytes\\($bytes\\); [Convert]::ToBase64String\\($bytes\\))",
-      "PowerShell($be = \"C:\\\\Users\\\\jk007\\\\OneDrive\\\\바탕 화면\\\\원본\\\\medimeal_final_gwangju_02_kl-master\\\\backend\"; & \"$be\\\\mvnw.cmd\" -f \"$be\\\\pom.xml\" -DskipTests compile 2>&1 | Select-String -Pattern \"BUILD SUCCESS|BUILD FAILURE|ERROR|\\\\.java:\\\\[\" | Select-Object -Last 30)",
-      "PowerShell($mysql = Get-Command mysql -ErrorAction SilentlyContinue; if \\($mysql\\) { \"FOUND: $\\($mysql.Source\\)\" } else { \"NOT FOUND on PATH\" })",
-      "PowerShell($be = \"C:\\\\Users\\\\jk007\\\\OneDrive\\\\바탕 화면\\\\원본\\\\medimeal_final_gwangju_02_kl-master\\\\backend\"; & \"$be\\\\mvnw.cmd\" -f \"$be\\\\pom.xml\" -DskipTests compile 2>&1 | Select-String -Pattern \"BUILD SUCCESS|BUILD FAILURE|ERROR|\\\\.java:\\\\[\" | Select-Object -Last 20)",
-      "Bash(./mvnw -q compile)",
-      "Bash(echo \"EXIT=$?\")",
-      "Bash(npm run *)",
-      "Bash(mysql -ussafy -pssafy medimeal -e \"SHOW TABLES LIKE 'post%'; SELECT COUNT\\(*\\) AS user_count FROM users;\")",
-      "PowerShell(Get-Command *)",
-      "PowerShell($mysql = \"C:\\\\Program Files\\\\MySQL\\\\MySQL Server 8.0\\\\bin\\\\mysql.exe\"; & $mysql -ussafy -pssafy medimeal -e \"SHOW TABLES LIKE 'post%'; SELECT id, name, email, \\(password IS NOT NULL\\) AS has_pw FROM users LIMIT 5;\" 2>&1)",
-      "Bash(curl -s -o - -w \"\\\\nHTTP=%{http_code}\\\\n\" \"http://localhost:8080/api/posts?page=1&size=10\")",
-      "Bash(curl -s -o - -w \"\\\\nHTTP=%{http_code}\\\\n\" -X POST \"http://localhost:8080/api/posts\" -H \"Content-Type: application/json\" -d '{\\\\\"category\\\\\":\\\\\"CHAT\\\\\",\\\\\"title\\\\\":\\\\\"x\\\\\",\\\\\"content\\\\\":\\\\\"y\\\\\"}')",
-      "PowerShell($conn = Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue; if \\($conn\\) { $procId = \\($conn | Select-Object -First 1\\).OwningProcess; Write-Output \"종료 대상 PID=$procId\"; Stop-Process -Id $procId -Force; Start-Sleep -Seconds 2; Write-Output \"종료 완료\" } else { Write-Output \"8080 리스닝 프로세스 없음\" })",
-      "Bash(echo \"BACKEND_EXIT=$?\")",
-      "Bash(echo \"FRONTEND_EXIT=$?\")",
-      "Bash(./mvnw -q dependency:tree)",
-      "Bash(./mvnw dependency:tree)",
-      "Bash(git merge *)",
-      "Bash(git commit -m 'Merge codex/medication-test-view into feature/board' -m '- 커뮤니티 게시판/관리자 권한 + diet 식단/medication 테스트 통합 *)",
-      "Bash(git push *)",
-      "mcp__ide__getDiagnostics",
-      "PowerShell($mysql = \"C:\\\\Program Files\\\\MySQL\\\\MySQL Server 8.0\\\\bin\\\\mysql.exe\"; & $mysql -ussafy -pssafy medimeal -e \"SHOW TABLES;\" 2>&1 | Select-String -NotMatch \"Warning\")"
+      "Bash(dir C:\\\\Users\\\\jk007\\\\OneDrive\\\\바탕 화면\\\\원본\\\\medimeal_final_gwangju_02_kl-master *)"
     ]
   }
 }

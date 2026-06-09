@@ -5,7 +5,8 @@
       <span>MediMeal</span>
     </RouterLink>
     <nav class="site-nav">
-      <RouterLink class="nav-link" to="/community">커뮤니티</RouterLink>
+      <RouterLink to="/community">게시판</RouterLink>
+      <RouterLink to="/medications">약물</RouterLink>
       <template v-if="currentUser">
         <RouterLink class="nav-profile" to="/profile">{{ currentUser.name }}님</RouterLink>
         <button class="logout-button" type="button" @click="handleLogout">로그아웃</button>
@@ -22,18 +23,15 @@
 import { useRouter } from 'vue-router'
 
 import { logoutLocal } from '../../api/authApi'
-import { currentUser, getRefreshToken, logout } from '../../composables/useAuth'
+import { currentUser, logout } from '../../composables/useAuth'
 
 const router = useRouter()
 
 async function handleLogout() {
-  const refreshToken = getRefreshToken()
-  if (refreshToken) {
-    try {
-      await logoutLocal(refreshToken) // 서버 DB의 refresh 토큰 무효화
-    } catch {
-      // 네트워크 오류 등은 무시하고 로컬 로그아웃은 진행
-    }
+  try {
+    await logoutLocal()
+  } catch {
+    // 로컬 로그아웃은 네트워크 상태와 무관하게 진행한다.
   }
   logout()
   router.push('/')
@@ -41,14 +39,6 @@ async function handleLogout() {
 </script>
 
 <style scoped>
-.nav-link {
-  color: inherit;
-  text-decoration: none;
-  font-weight: 600;
-}
-.nav-link:hover {
-  text-decoration: underline;
-}
 .nav-profile {
   color: inherit;
   text-decoration: none;

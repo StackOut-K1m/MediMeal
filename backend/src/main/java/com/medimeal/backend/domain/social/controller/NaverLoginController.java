@@ -24,9 +24,7 @@ import com.medimeal.backend.domain.social.dto.SocialUserProfile;
 import com.medimeal.backend.domain.social.service.EmailAlreadyExistsException;
 import com.medimeal.backend.domain.social.service.NaverPendingSignupService;
 import com.medimeal.backend.domain.social.service.SocialAccountService;
-import com.medimeal.backend.domain.user.dao.UserDao;
 import com.medimeal.backend.domain.user.dao.UserProfilesDao;
-import com.medimeal.backend.global.jwt.JwtUtil;
 
 @Controller
 public class NaverLoginController {
@@ -37,8 +35,6 @@ public class NaverLoginController {
 	private final SocialAccountService socialAccountService;
 	private final NaverPendingSignupService pendingSignupService;
 	private final UserProfilesDao userProfilesDao;
-	private final JwtUtil jwtUtil;
-	private final UserDao userDao;
 
 	@Value("${naver.client-id:}")
 	private String clientId;
@@ -52,13 +48,10 @@ public class NaverLoginController {
 	private String frontendHomeUri;
 
 	public NaverLoginController(SocialAccountService socialAccountService,
-			NaverPendingSignupService pendingSignupService, UserProfilesDao userProfilesDao,
-			JwtUtil jwtUtil, UserDao userDao) {
+			NaverPendingSignupService pendingSignupService, UserProfilesDao userProfilesDao) {
 		this.socialAccountService = socialAccountService;
 		this.pendingSignupService = pendingSignupService;
 		this.userProfilesDao = userProfilesDao;
-		this.jwtUtil = jwtUtil;
-		this.userDao = userDao;
 	}
 
 	@GetMapping("/oauth2/authorization/naver")
@@ -195,18 +188,11 @@ public class NaverLoginController {
 	private String redirectWithLogin(String name, String email, long userId) {
 		String message = name + "님, 네이버 로그인이 완료되었습니다.";
 
-		// JWT 발급: 사이트 로그인과 동일하게 access/refresh 발급 + refresh 는 DB에 저장
-		String accessToken = jwtUtil.createAccessToken(userId, email, name);
-		String refreshToken = jwtUtil.createRefreshToken(userId);
-		userDao.updateRefreshTokenById(userId, refreshToken);
-
 		String redirectUri = frontendHomeUri
 			+ "?login=success"
 			+ "&provider=NAVER"
 			+ "&name=" + encode(name)
 			+ "&userId=" + userId
-			+ "&accessToken=" + encode(accessToken)
-			+ "&refreshToken=" + encode(refreshToken)
 			+ "&message=" + encode(message);
 
 		if (email != null && !email.isBlank()) {

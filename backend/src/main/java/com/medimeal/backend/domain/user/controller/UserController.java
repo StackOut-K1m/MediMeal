@@ -1,10 +1,10 @@
 package com.medimeal.backend.domain.user.controller;
 
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.medimeal.backend.domain.user.dto.UpdateProfileRequest;
@@ -21,17 +21,13 @@ public class UserController {
 		this.userService = userService;
 	}
 
-	// 클라이언트가 보낸 값이 아니라, 검증된 JWT 토큰에서 추출한 userId(principal)로 본인을 식별한다.
 	@GetMapping("/me")
-	public UserProfileResponse getProfile(@AuthenticationPrincipal Long userId) {
+	public UserProfileResponse getProfile(@RequestParam Long userId) {
 		return userService.getProfileById(userId);
 	}
 
 	@PutMapping("/me")
-	public UserProfileResponse updateProfile(@AuthenticationPrincipal Long userId,
-		@RequestBody UpdateProfileRequest request) {
-		// 본문에 어떤 userId가 와도 토큰에서 식별한 본인 userId로 덮어써 위변조를 막는다.
-		request.setUserId(userId);
+	public UserProfileResponse updateProfile(@RequestBody UpdateProfileRequest request) {
 		return userService.updateProfile(request);
 	}
 }

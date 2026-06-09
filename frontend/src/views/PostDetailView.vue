@@ -90,20 +90,20 @@ function goEdit() {
 
 async function onDeletePost() {
   if (!confirm('이 게시글을 삭제할까요?')) return
-  const ok = await removePost(postId)
+  const ok = await removePost(postId, currentUserId.value)
   if (ok) router.push('/community')
 }
 
 async function onSubmitComment() {
   const content = newComment.value.trim()
   if (!content) return
-  const ok = await submitComment(postId, content)
+  const ok = await submitComment(postId, currentUserId.value, content)
   if (ok) newComment.value = ''
 }
 
 async function onDeleteComment(commentId) {
   if (!confirm('댓글을 삭제할까요?')) return
-  await removeComment(postId, commentId)
+  await removeComment(postId, commentId, currentUserId.value)
 }
 </script>
 

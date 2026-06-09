@@ -90,10 +90,10 @@ export function useCommunity() {
     }
   }
 
-  async function removePost(postId) {
+  async function removePost(postId, userId) {
     error.value = null
     try {
-      await communityApi.deletePost(postId)
+      await communityApi.deletePost(postId, userId)
       return true
     } catch {
       error.value = '게시글 삭제에 실패했습니다.'
@@ -101,10 +101,10 @@ export function useCommunity() {
     }
   }
 
-  async function submitComment(postId, content) {
+  async function submitComment(postId, userId, content) {
     error.value = null
     try {
-      await communityApi.createComment(postId, content)
+      await communityApi.createComment(postId, userId, content)
       await loadComments(postId)
       return true
     } catch {
@@ -113,10 +113,10 @@ export function useCommunity() {
     }
   }
 
-  async function removeComment(postId, commentId) {
+  async function removeComment(postId, commentId, userId) {
     error.value = null
     try {
-      await communityApi.deleteComment(postId, commentId)
+      await communityApi.deleteComment(postId, commentId, userId)
       await loadComments(postId)
       return true
     } catch {

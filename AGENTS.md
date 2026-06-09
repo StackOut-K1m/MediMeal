@@ -6,7 +6,7 @@ OpenAI Codex가 이 레포지토리에서 작업할 때 참고하는 가이드�
 
 MediMeal — 식단·복약·건강 기록 개인 루틴 관리 플랫폼.
 
-- **기술 스택**: Vue 3 (Composition API, JavaScript), Axios, Spring Boot + MyBatis(XML 매퍼) (Java 21), Spring Security (**JWT 기반, 무상태 STATELESS**), MySQL
+- **기술 스택**: Vue 3 (Composition API, JavaScript), Axios, Spring Boot + MyBatis(XML 매퍼) (Java 21), Spring Security (세션 기반), MySQL
 - **TypeScript 미사용** / **JPA·ORM 미사용** — DAO는 `@Mapper` 인터페이스 + `resources/mapper/*.xml`
 - DTO는 일반 Java 클래스/record를 사용하고, 서비스·컨트롤러는 생성자 직접 주입을 사용한다. `map-underscore-to-camel-case=true`
 - **DB**: `medimeal` (localhost:3306, 계정: `ssafy`/`ssafy`)
@@ -16,31 +16,45 @@ MediMeal — 식단·복약·건강 기록 개인 루틴 관리 플랫폼.
 `backend/src/main/java/com/medimeal/backend/`
 
 ```
-domain/auth/controller/    AuthRestController.java        — 회원가입·로그인(토큰 발급)·토큰 재발급(/refresh)·로그아웃(/logout)·비밀번호 재설정
-domain/auth/service/       AuthService.java               — 로그인 검증(BCrypt)·JWT 발급·refresh 재발급·로그아웃(refresh 무효화)
-                           CustomUserDetailsService.java   — Spring Security UserDetailsService (현재 JWT 흐름에서는 미사용)
+domain/auth/controller/    AuthRestController.java        — 회원가입·로그인·비밀번호 재설정 (userId 응답 포함)
+domain/auth/service/       AuthService.java               — 비밀번호 BCrypt 암호화·로그인 검증
+                           CustomUserDetailsService.java   — Spring Security UserDetailsService (email 기반)
                            PasswordResetTokenService.java  — 재설정 토큰 in-memory 관리 (30분 만료)
                            PasswordResetEmailService.java  — 재설정 링크 이메일 발송
 domain/auth/dto/           LoginRequest, SignupRequest
                            ForgotPasswordRequest, ResetPasswordRequest, PasswordResetToken
-domain/social/controller/  KakaoLoginController           — 로그인 성공 시 JWT 발급, 리다이렉트에 userId + 토큰 포함
-                           NaverLoginController            — auth_type=reauthenticate, signup callback에서 가입 처리, JWT 발급
-                           GoogleLoginController            — JWT 발급
+domain/social/controller/  KakaoLoginController           — 리다이렉트에 userId 포함
+                           NaverLoginController            — auth_type=reauthenticate, signup callback에서 가입 처리
+                           GoogleLoginController
 domain/social/service/     SocialAccountService.java
 domain/social/dao/         SocialAccountDao.java
-domain/user/controller/    UserController.java             — GET/PUT /api/user/me (JWT 토큰의 userId로 본인 식별, @AuthenticationPrincipal)
+domain/user/controller/    UserController.java             — GET/PUT /api/user/me
 domain/user/service/       UserService.java
-domain/user/dao/           UserDao.java                   — @Mapper, users 테이블 (insert는 UserInsert로 생성 id 회수, refresh_token 저장·조회, role 조회)
+domain/user/dao/           UserDao.java                   — @Mapper, users 테이블 (insert는 UserInsert로 생성 id 회수)
                            UserProfilesDao.java            — @Mapper, user_profiles upsert·initContactEmail
 domain/user/dto/           UserProfileResponse, UpdateProfileRequest, UserInsert
-domain/community/controller/ CommunityController.java     — 게시글 목록/상세/작성/수정/삭제 + 댓글 (작성자=JWT userId, 삭제는 본인 또는 ADMIN, 수정은 본인만)
-domain/community/service/  PostService.java               — 카테고리·길이 검증, 조회수 +1, 본인/관리자 권한 체크, 페이징
-domain/community/dao/      PostDao.java · CommentDao.java  — @Mapper (insert는 PostInsert/CommentInsert로 생성 id 회수)
-domain/community/dto/      PostCreateRequest, PostUpdateRequest, PostSummary, PostDetail, PostListResponse, CommentCreateRequest, CommentResponse, PostInsert·CommentInsert
-resources/mapper/          UserMapper.xml · UserProfilesMapper.xml · SocialAccountMapper.xml · PostMapper.xml · CommentMapper.xml
-global/config/             SecurityConfig.java            — SecurityFilterChain(STATELESS), JWT 필터 등록, /api/user/** 및 /api/posts/** 쓰기(POST·PUT·DELETE) 인증 강제, PasswordEncoder(BCrypt)
-global/jwt/                JwtUtil.java                   — JWT(access/refresh) 생성·검증 (jjwt 0.13.0, access에 role claim 포함)
-                           JwtVerificationFilter.java      — Bearer 토큰 검증 → SecurityContext(principal = userId, role → ROLE_USER/ROLE_ADMIN)
+domain/food/controller/    FoodController.java             — 식품 검색·상세 조회
+domain/food/service/       FoodService.java                — DB 검색 + 외부 API 상세 fallback
+                           FoodApiClient.java              — 식품영양성분 공공 API 호출
+                           FoodImportService.java          — 공공 API → foods upsert
+domain/food/dao/           FoodDao.java                    — @Mapper, foods 테이블
+domain/medication/controller/
+                           MedicationController.java       — 약품 검색·상세·내 약 등록/삭제
+domain/medication/service/ MedicationService.java          — DB 검색 + 외부 API 상세 fallback
+                           MedicationApiClient.java        — e약은요 공공 API 호출
+                           MedicationImportService.java    — 공공 API → medications upsert
+domain/medication/dao/     MedicationDao.java              — @Mapper, medications/user_medications
+domain/diet/controller/    DietController.java             — 날짜별 식단 JSON 스냅샷 관리
+domain/diet/service/       DietService.java, DietJsonService.java, DietContextBuilder.java
+domain/community/controller/
+                           CommunityController.java        — 게시글·댓글 API
+domain/community/service/  PostService.java                — 게시글/댓글 검증·권한 확인
+domain/community/dao/      PostDao.java · CommentDao.java  — @Mapper, posts/post_comments
+domain/admin/controller/   AdminImportController.java      — 식품·약물 데이터 import 수동 실행
+resources/mapper/          UserMapper.xml · UserProfilesMapper.xml · SocialAccountMapper.xml
+                           FoodMapper.xml · MedicationMapper.xml · DietMapper.xml
+                           PostMapper.xml · CommentMapper.xml
+global/config/             SecurityConfig.java            — SecurityFilterChain, PasswordEncoder(BCrypt)
 ```
 
 ## 프론트엔드 구조
@@ -48,23 +62,24 @@ global/jwt/                JwtUtil.java                   — JWT(access/refresh
 `frontend/src/`
 
 ```
-router/index.js               — / · /login · /forgot-password · /reset-password · /profile · /profile/edit · /community · /community/write · /community/:id · /community/:id/edit (쓰기·수정은 비로그인 가드)
-composables/useAuth.js        — 싱글턴: currentUser(userId·role 포함), setCurrentUser, logout, updateName
+router/index.js               — / · /login · /forgot-password · /reset-password · /profile · /profile/edit · /medications · /community/*
+composables/useAuth.js        — 싱글턴: currentUser(userId 포함), setCurrentUser, logout, updateName
 composables/useProfile.js     — 싱글턴: profile, fetchProfile(userId), saveProfile(userId, data)
-composables/useCommunity.js   — 싱글턴: 게시글 목록/상세/댓글 상태, CATEGORIES, 목록·작성·수정·삭제·댓글 함수
+composables/useCommunity.js   — 게시글 목록·상세·댓글 상태와 API 호출
 api/authApi.js                — /api/auth/* (fetch), requestPasswordReset, resetPassword 포함
-api/userApi.js                — /api/user/me (axios), 공유 axios 인스턴스 export
-api/communityApi.js           — /api/posts/* (userApi의 axios 인스턴스 재사용 → 인증 자동)
+api/userApi.js                — /api/user/me (axios)
+api/medicationApi.js          — /api/medications, /api/users/{userId}/medications
+api/communityApi.js           — /api/posts, /api/posts/{postId}/comments
 views/HomeView.vue            — OAuth 쿼리 파싱 → localStorage
 views/LoginView.vue           — 로그인·회원가입 + 비밀번호 찾기 링크
 views/ForgotPasswordView.vue  — 비밀번호 재설정 요청 (이름+이메일)
 views/ResetPasswordView.vue   — 새 비밀번호 입력 (?token=)
 views/ProfileView.vue         — 내 정보 조회
 views/ProfileEditView.vue     — 내 정보 수정
-views/CommunityView.vue       — 커뮤니티 글 목록 (카테고리 탭 + 페이징 + 글쓰기)
-views/PostDetailView.vue      — 게시글 상세 + 조회수 + 댓글 (작성자/관리자 삭제 버튼)
-views/PostEditView.vue        — 게시글 작성·수정 겸용
-utils/formatDate.js           — LocalDateTime ISO → 'YYYY-MM-DD HH:mm'
+views/MedicationTestView.vue  — 약품 검색·상세·내 약 등록 테스트 화면
+views/CommunityView.vue       — 게시글 목록
+views/PostDetailView.vue      — 게시글 상세·댓글
+views/PostEditView.vue        — 게시글 작성·수정
 components/profile/
   ProfileCard.vue             — props: user / slot: actions / provider별 색상
   ProfileEditForm.vue         — props: initial, errorMsg / emit: save, cancel
@@ -74,52 +89,73 @@ components/common/            — AppHeader.vue, AppFooter.vue
 ## DB 테이블
 
 ```
-users             id, email(null가능), password(null가능), name, profile_image_url,
-                  refresh_token(null가능, JWT refresh 저장), role(USER/ADMIN, 기본 USER), created_at
+users             id, email(null가능), password(null가능), name, profile_image_url, created_at
 user_profiles     id(PK+FK), nickname, phone, birth_date, gender, height, weight,
                   activity_level, health_goal, allergy, contact_email, updated_at
 social_accounts   id, user_id(FK), provider, provider_user_id, email, created_at
-posts             id, user_id(FK), category(DIET/QUESTION/REVIEW/INFO/CHAT/FEEDBACK), title, content, view_count, created_at, updated_at
+medications       id, item_seq, entp_name, item_name, efcy_qesitm, use_method_qesitm,
+                  atpn_warn_qesitm, atpn_qesitm, intrc_qesitm, se_qesitm,
+                  deposit_method_qesitm, open_de, update_de, source, created_at, updated_at
+user_medications  id, user_id(FK), medication_id(FK), created_at
+foods             id, food_cd, food_nm_kr, food_cat*_nm, serving_size, item_report_no,
+                  maker_nm, research_ymd, update_date, energy_kcal, carbohydrate_g,
+                  protein_g, fat_g, sugars_g, sodium_mg, raw_payload, source, created_at, updated_at
+diets             id, user_id(FK), diet_date, consumed_foods(JSON), current_medications(JSON),
+                  created_at, updated_at
+posts             id, user_id(FK), category, title, content, view_count, created_at, updated_at
 post_comments     id, post_id(FK), user_id(FK), content, created_at
 ```
 
-- 프로필 API 식별자: 클라이언트가 보낸 값이 아니라 **검증된 JWT 토큰의 userId**(principal)로 식별 (위변조 차단, 소셜 email null 대응)
+- 프로필 API 식별자: `email` 아닌 `userId` 사용 (소셜 계정 email null 대응)
 - `contact_email`: 비밀번호 찾기·알림용. 사이트/네이버/구글 회원가입 시 자동 설정, 카카오는 직접 입력 (이메일 없을 수 있음)
 - `user_profiles`는 첫 저장 시 INSERT, 이후 ON DUPLICATE KEY UPDATE
+- 식품/약물 검색은 DB 스냅샷 기준이다. 데이터 적재는 `/api/admin/import/**`로 수동 실행한다.
+- 식품/약물 상세 조회는 DB에 없으면 공공 API를 fallback으로 사용할 수 있다.
+- `schema.sql` 하나로 전체 테이블을 생성한다. 보조 테이블 생성 SQL은 두지 않는다.
 
 ## 주요 API
 
 | Method | URL | 설명 |
 |---|---|---|
 | POST | `/api/auth/signup` | 회원가입 |
-| POST | `/api/auth/login` | 로그인 (userId + accessToken/refreshToken 응답) |
-| POST | `/api/auth/refresh` | access 토큰 재발급 (body: refreshToken) |
-| POST | `/api/auth/logout` | 로그아웃 (body: refreshToken → DB refresh 무효화) |
+| POST | `/api/auth/login` | 로그인 (userId 포함 응답) |
+| POST | `/api/auth/logout` | 로그아웃 (Spring Security 처리) |
 | GET | `/api/auth/verify?token=` | 사이트 회원가입 이메일 인증 |
 | POST | `/api/auth/forgot-password` | 비밀번호 재설정 요청 (body: name, email) |
 | POST | `/api/auth/reset-password` | 비밀번호 재설정 (body: token, newPassword) |
 | POST | `/api/auth/naver/signup/confirm?token=` | 네이버 회원가입 확인 API |
-| GET | `/api/user/me` | 프로필 조회 (**인증 필요**, 토큰 userId로 식별) |
-| PUT | `/api/user/me` | 프로필 수정 (**인증 필요**, 토큰 userId로 식별) |
-| GET | `/api/posts` | 게시글 목록 (카테고리 필터 + 페이징) |
-| GET | `/api/posts/{postId}` | 게시글 상세 (조회수 +1) |
-| POST | `/api/posts` | 게시글 작성 (**인증 필요**) |
-| PUT | `/api/posts/{postId}` | 게시글 수정 (**작성자 본인**) |
-| DELETE | `/api/posts/{postId}` | 게시글 삭제 (**본인 또는 ADMIN**) |
+| GET | `/api/user/me?userId=` | 프로필 조회 |
+| PUT | `/api/user/me` | 프로필 수정 (body에 userId) |
+| GET | `/api/foods/search?keyword=&page=&size=` | 식품 검색 |
+| GET | `/api/foods/{foodId}` | 식품 상세 조회 |
+| GET | `/api/foods/external/{foodCd}` | 식품 코드 기반 상세 조회 |
+| GET | `/api/medications/search?itemName=&page=&size=` | 약품 검색 |
+| GET | `/api/medications/{itemSeq}` | 약품 상세 조회 |
+| GET | `/api/users/{userId}/medications` | 내 약 목록 |
+| POST | `/api/users/{userId}/medications` | 내 약 등록 |
+| DELETE | `/api/users/{userId}/medications/{userMedicationId}` | 내 약 삭제 |
+| GET | `/api/diets/{userId}?date=` | 날짜별 식단 조회 |
+| POST | `/api/diets/{userId}/foods` | 식단에 식품 추가 |
+| POST | `/api/diets/{userId}/medications` | 식단에 약물 추가 |
+| POST | `/api/diets/{userId}/medications/sync?date=` | 내 약 목록을 식단에 동기화 |
+| GET | `/api/diets/{userId}/context?date=` | 식단/프로필 컨텍스트 문자열 |
+| GET | `/api/posts?category=&page=&size=` | 게시글 목록 |
+| GET | `/api/posts/{postId}` | 게시글 상세 |
+| POST | `/api/posts` | 게시글 작성 (body에 userId) |
+| PUT | `/api/posts/{postId}` | 게시글 수정 (body에 userId) |
+| DELETE | `/api/posts/{postId}?userId=` | 게시글 삭제 |
 | GET | `/api/posts/{postId}/comments` | 댓글 목록 |
-| POST | `/api/posts/{postId}/comments` | 댓글 작성 (**인증 필요**) |
-| DELETE | `/api/posts/{postId}/comments/{commentId}` | 댓글 삭제 (**본인 또는 ADMIN**) |
+| POST | `/api/posts/{postId}/comments` | 댓글 작성 (body에 userId, content) |
+| DELETE | `/api/posts/{postId}/comments/{commentId}?userId=` | 댓글 삭제 |
+| POST | `/api/admin/import/foods?size=` | 식품 공공 데이터 적재 |
+| POST | `/api/admin/import/medications?size=` | 약물 공공 데이터 적재 |
 
-## Spring Security (JWT 기반, 무상태 STATELESS)
+## Spring Security (세션 기반, 1단계 골격)
 
 - 비밀번호는 `BCryptPasswordEncoder`로 암호화 저장. 기존 평문은 로그인 성공 시 BCrypt로 자동 마이그레이션
-- 로그인(사이트·소셜) 성공 시 `JwtUtil`로 access(기본 30분, userId/email/name/role) + refresh(기본 14일, userId) 발급 (소셜은 role 미지정 → USER)
-- refresh 토큰을 `users.refresh_token`에 저장 → 재발급 시 DB 대조, 로그아웃·강제만료 시 NULL (JWT 로그아웃 불가 약점 보완)
-- `JwtVerificationFilter`(OncePerRequestFilter)가 Bearer 토큰 검증 → `SecurityContext`(principal = userId, role → `ROLE_USER`/`ROLE_ADMIN` 권한)
-- 접근 제어: `/api/user/**` 와 `/api/posts/**` 쓰기(POST·PUT·DELETE)는 `authenticated()` (미인증 시 401), 게시글 조회(GET) 포함 그 외는 `permitAll`. 세션 미생성(`STATELESS`)
-- 관리자(ADMIN): 게시글·댓글 삭제 시 `CommunityController`가 ROLE_ADMIN 여부를 판단해 `PostService`에 전달 → 본인이 아니어도 삭제 허용. 관리자 지정은 DB에서 `role='ADMIN'`으로 직접 설정
-- 시크릿/만료: `application.properties`의 `medimeal.jwt.secret`/`access-exp-min`/`refresh-exp-min` (secret은 `MEDIMEAL_JWT_SECRET` 환경변수로 오버라이드 가능)
-- CSRF 비활성화 (REST + SPA + 토큰). 커스텀 OAuth(`/oauth2/**`)는 `oauth2-client` 미사용으로 충돌 없음
+- `POST /api/auth/login` 성공 시 `SecurityContext`를 세션에 저장 → `JSESSIONID` 쿠키 발급
+- 접근 제어는 현재 `anyRequest().permitAll()` (기존 흐름 유지), 엔드포인트 보호는 다음 단계에서 강화
+- CSRF 비활성화 (REST + SPA). 커스텀 OAuth(`/oauth2/**`)는 `oauth2-client` 미사용으로 충돌 없음
 
 ## 실행 및 검증
 

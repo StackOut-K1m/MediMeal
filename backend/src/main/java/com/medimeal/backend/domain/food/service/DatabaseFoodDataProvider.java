@@ -33,4 +33,9 @@ public class DatabaseFoodDataProvider implements FoodDataProvider {
 		FoodDetailData data = foodDao.findFoodById(foodId);
 		return data == null ? null : data.toResponse();
 	}
+
+	public FoodDetailResponse getDetailByFoodCode(String foodCd) {
+		FoodDetailData data = foodDao.findFoodByFoodCode(foodCd);
+		return data == null ? null : data.toResponse();
+	}
 }

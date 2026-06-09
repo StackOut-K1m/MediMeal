@@ -140,7 +140,7 @@ import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { confirmNaverSignup, loginLocal, signupLocal } from '../api/authApi'
-import { homeMessage, setCurrentUser, setTokens } from '../composables/useAuth'
+import { homeMessage, setCurrentUser } from '../composables/useAuth'
 
 const route = useRoute()
 const router = useRouter()
@@ -244,9 +244,7 @@ async function login() {
         email:    result.email,
         provider: result.provider,
         userId:   result.userId ? Number(result.userId) : null,
-        role:     result.role || 'USER',
       })
-      setTokens(result.accessToken, result.refreshToken)
       homeMessage.value = result.message
       router.push('/')
     }

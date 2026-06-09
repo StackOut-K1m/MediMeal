@@ -15,6 +15,7 @@ DROP TABLE IF EXISTS posts;
 DROP TABLE IF EXISTS diets;
 DROP TABLE IF EXISTS user_medications;
 DROP TABLE IF EXISTS medications;
+DROP TABLE IF EXISTS foods;
 DROP TABLE IF EXISTS social_accounts;
 DROP TABLE IF EXISTS user_profiles;
 DROP TABLE IF EXISTS users;
@@ -28,8 +29,6 @@ CREATE TABLE IF NOT EXISTS users (
   password          VARCHAR(255)          DEFAULT NULL,        -- 소셜은 null
   name              VARCHAR(100) NOT NULL,
   profile_image_url VARCHAR(500)          DEFAULT NULL,
-  refresh_token     VARCHAR(512)          DEFAULT NULL,        -- JWT refresh token (사이트 로그인)
-  role              VARCHAR(20)  NOT NULL DEFAULT 'USER',       -- 권한: USER | ADMIN
   created_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_users_email (email)
@@ -110,8 +109,38 @@ CREATE TABLE IF NOT EXISTS user_medications (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
--- 6. posts  (건강 커뮤니티 게시글)
---   category: DIET(식단 공유) | QUESTION(질문) | REVIEW(후기) | INFO(정보공유) | CHAT(잡담) | FEEDBACK(오류/건의)
+-- 6. foods  (식품 영양성분 API 응답 스냅샷)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS foods (
+  id              BIGINT       NOT NULL AUTO_INCREMENT,
+  food_cd         VARCHAR(50)  NOT NULL,
+  food_nm_kr      VARCHAR(500) NOT NULL,
+  food_cat1_nm    VARCHAR(255)          DEFAULT NULL,
+  food_cat2_nm    VARCHAR(255)          DEFAULT NULL,
+  food_cat3_nm    VARCHAR(255)          DEFAULT NULL,
+  serving_size    VARCHAR(100)          DEFAULT NULL,
+  item_report_no  VARCHAR(100)          DEFAULT NULL,
+  maker_nm        VARCHAR(255)          DEFAULT NULL,
+  research_ymd    VARCHAR(20)           DEFAULT NULL,
+  update_date     VARCHAR(20)           DEFAULT NULL,
+  energy_kcal     DOUBLE                DEFAULT NULL,
+  carbohydrate_g  DOUBLE                DEFAULT NULL,
+  protein_g       DOUBLE                DEFAULT NULL,
+  fat_g           DOUBLE                DEFAULT NULL,
+  sugars_g        DOUBLE                DEFAULT NULL,
+  sodium_mg       DOUBLE                DEFAULT NULL,
+  raw_payload     JSON                  DEFAULT NULL,
+  source          VARCHAR(30)  NOT NULL DEFAULT 'FOOD_NTR_CPNT_DB',
+  created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_foods_food_cd (food_cd),
+  INDEX idx_foods_food_nm_kr (food_nm_kr)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- 7. posts  (건강 커뮤니티 게시글)
+--   category: DIET | QUESTION | REVIEW | INFO | CHAT | FEEDBACK
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS posts (
   id          BIGINT       NOT NULL AUTO_INCREMENT,
@@ -129,14 +158,14 @@ CREATE TABLE IF NOT EXISTS posts (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
--- 7. post_comments  (게시글 댓글)
+-- 8. post_comments  (게시글 댓글)
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS post_comments (
-  id          BIGINT   NOT NULL AUTO_INCREMENT,
-  post_id     BIGINT   NOT NULL,
-  user_id     BIGINT   NOT NULL,
+  id          BIGINT        NOT NULL AUTO_INCREMENT,
+  post_id     BIGINT        NOT NULL,
+  user_id     BIGINT        NOT NULL,
   content     VARCHAR(1000) NOT NULL,
-  created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  created_at  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   INDEX idx_comments_post_id (post_id),
   CONSTRAINT fk_comments_post FOREIGN KEY (post_id) REFERENCES posts (id) ON DELETE CASCADE,
@@ -144,7 +173,7 @@ CREATE TABLE IF NOT EXISTS post_comments (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
--- 8. diets  (사용자별 날짜별 식단 JSON 스냅샷)
+-- 9. diets  (사용자별 날짜별 식단 JSON 스냅샷)
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS diets (
   id                   BIGINT   NOT NULL AUTO_INCREMENT,
@@ -175,6 +204,9 @@ select *
 from user_medications;
 
 select *
+from foods;
+
+select *
 from posts;
 
 select *
@@ -183,8 +215,4 @@ from post_comments;
 select *
 from diets;
 
--- ------------------------------------------------------------
--- 관리자 지정: 위 스키마로 생성한 뒤, 특정 계정을 관리자로 승격하려면 아래를 실행.
---   (관리자 가입 화면은 두지 않고 DB에서 직접 지정하는 것이 안전하다)
--- ------------------------------------------------------------
 -- UPDATE users SET role = 'ADMIN' WHERE id = 1;

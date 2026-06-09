@@ -5,9 +5,9 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import tools.jackson.core.JacksonException;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.medimeal.backend.domain.diet.dto.DietJsonEntry;
 
 @Service
@@ -27,7 +27,7 @@ public class DietJsonService {
 		try {
 			return objectMapper.readValue(json, new TypeReference<List<DietJsonEntry>>() {
 			});
-		} catch (JacksonException exception) {
+		} catch (JsonProcessingException exception) {
 			throw new IllegalStateException("diet json parse failed.", exception);
 		}
 	}
@@ -35,7 +35,7 @@ public class DietJsonService {
 	public String writeEntries(List<DietJsonEntry> entries) {
 		try {
 			return objectMapper.writeValueAsString(entries == null ? List.of() : entries);
-		} catch (JacksonException exception) {
+		} catch (JsonProcessingException exception) {
 			throw new IllegalStateException("diet json write failed.", exception);
 		}
 	}

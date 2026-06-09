@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.medimeal.backend.domain.food.dao.FoodDao">
+
+	<select id="searchFoods" resultType="com.medimeal.backend.domain.food.dto.FoodSummaryResponse">
+		SELECT id AS food_id,
+		       food_cd AS external_id,
+		       food_nm_kr AS name,
+		       food_cat1_nm AS category,
+		       NULL AS serving_size,
+		       serving_size AS serving_unit,
+		       energy_kcal AS calories,
+		       source
+		FROM foods
+		WHERE food_nm_kr LIKE CONCAT('%', #{keyword}, '%')
+		ORDER BY food_nm_kr
+		LIMIT #{size} OFFSET #{offset}
+	</select>
+
+	<select id="countFoods" resultType="int">
+		SELECT COUNT(*) FROM foods
+		WHERE food_nm_kr LIKE CONCAT('%', #{keyword}, '%')
+	</select>
+
+	<select id="findFoodById" resultType="com.medimeal.backend.domain.food.dto.FoodDetailData">
+		SELECT id AS food_id,
+		       food_cd AS external_id,
+		       food_nm_kr AS name,
+		       food_cat1_nm AS category,
+		       NULL AS serving_size,
+		       serving_size AS serving_unit,
+		       energy_kcal AS calories,
+		       carbohydrate_g AS carbohydrate,
+		       protein_g AS protein,
+		       fat_g AS fat,
+		       sodium_mg AS sodium,
+		       sugars_g AS sugars,
+		       source
+		FROM foods
+		WHERE id = #{foodId}
+		LIMIT 1
+	</select>
+
+	<select id="findFoodByFoodCode" resultType="com.medimeal.backend.domain.food.dto.FoodDetailData">
+		SELECT id AS food_id,
+		       food_cd AS external_id,
+		       food_nm_kr AS name,
+		       food_cat1_nm AS category,
+		       NULL AS serving_size,
+		       serving_size AS serving_unit,
+		       energy_kcal AS calories,
+		       carbohydrate_g AS carbohydrate,
+		       protein_g AS protein,
+		       fat_g AS fat,
+		       sodium_mg AS sodium,
+		       sugars_g AS sugars,
+		       source
+		FROM foods
+		WHERE food_cd = #{foodCd}
+		LIMIT 1
+	</select>
+
+	<insert id="upsertSnapshot" parameterType="com.medimeal.backend.domain.food.dto.FoodSnapshot">
+		INSERT INTO foods
+		  (food_cd, food_nm_kr, food_cat1_nm, food_cat2_nm, food_cat3_nm, serving_size,
+		   item_report_no, maker_nm, research_ymd, update_date,
+		   energy_kcal, carbohydrate_g, protein_g, fat_g, sugars_g, sodium_mg,
+		   raw_payload, source)
+		VALUES
+		  (#{foodCd}, #{foodNmKr}, #{foodCat1Nm}, #{foodCat2Nm}, #{foodCat3Nm}, #{servingSize},
+		   #{itemReportNo}, #{makerNm}, #{researchYmd}, #{updateDate},
+		   #{energyKcal}, #{carbohydrate}, #{protein}, #{fat}, #{sugars}, #{sodium},
+		   #{rawPayload}, #{sourceOrDefault})
+		ON DUPLICATE KEY UPDATE
+		  food_nm_kr     = VALUES(food_nm_kr),
+		  food_cat1_nm   = VALUES(food_cat1_nm),
+		  food_cat2_nm   = VALUES(food_cat2_nm),
+		  food_cat3_nm   = VALUES(food_cat3_nm),
+		  serving_size   = VALUES(serving_size),
+		  item_report_no = VALUES(item_report_no),
+		  maker_nm       = VALUES(maker_nm),
+		  research_ymd   = VALUES(research_ymd),
+		  update_date    = VALUES(update_date),
+		  energy_kcal    = VALUES(energy_kcal),
+		  carbohydrate_g = VALUES(carbohydrate_g),
+		  protein_g      = VALUES(protein_g),
+		  fat_g          = VALUES(fat_g),
+		  sugars_g       = VALUES(sugars_g),
+		  sodium_mg      = VALUES(sodium_mg),
+		  raw_payload    = VALUES(raw_payload),
+		  source         = VALUES(source)
+	</insert>
+
+</mapper>

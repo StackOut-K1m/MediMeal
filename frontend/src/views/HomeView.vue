@@ -48,7 +48,7 @@ import { watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { logoutLocal } from '../api/authApi'
-import { currentUser, getRefreshToken, homeMessage, logout, providerLabel, setCurrentUser, setTokens } from '../composables/useAuth'
+import { currentUser, homeMessage, logout, providerLabel, setCurrentUser } from '../composables/useAuth'
 
 const route = useRoute()
 const router = useRouter()
@@ -63,24 +63,16 @@ function syncLoginQuery() {
     email:    route.query.email    || '',
     provider: route.query.provider || 'LOCAL',
     userId:   route.query.userId   ? Number(route.query.userId) : null,
-    role:     route.query.role     || 'USER',
   })
-  // 소셜 로그인 리다이렉트로 전달된 JWT 토큰 저장
-  if (route.query.accessToken) {
-    setTokens(route.query.accessToken, route.query.refreshToken)
-  }
   homeMessage.value = route.query.message || ''
   router.replace('/')
 }
 
 async function handleLogout() {
-  const refreshToken = getRefreshToken()
-  if (refreshToken) {
-    try {
-      await logoutLocal(refreshToken) // 서버 DB의 refresh 토큰 무효화
-    } catch {
-      // 네트워크 오류 등은 무시하고 로컬 로그아웃은 진행
-    }
+  try {
+    await logoutLocal()
+  } catch {
+    // 로컬 로그아웃은 네트워크 상태와 무관하게 진행한다.
   }
   logout()
   router.push('/')

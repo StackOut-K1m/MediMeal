@@ -31,13 +31,14 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive } from 'vue'
+import { computed, inject, onMounted, reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { CATEGORIES, useCommunity } from '../composables/useCommunity.js'
 
 const route = useRoute()
 const router = useRouter()
+const auth = inject('auth')
 const { post, error, loadPost, submitPost, editPost } = useCommunity()
 
 const postId = route.params.id ? Number(route.params.id) : null
@@ -64,7 +65,13 @@ onMounted(async () => {
 
 async function onSubmit() {
   if (!canSubmit.value) return
+  const userId = auth.currentUser.value?.userId
+  if (!userId) {
+    router.push('/login')
+    return
+  }
   const payload = {
+    userId,
     category: form.category,
     title: form.title.trim(),
     content: form.content.trim(),

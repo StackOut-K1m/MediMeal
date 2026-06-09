@@ -20,9 +20,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.medimeal.backend.domain.social.dto.SocialUserProfile;
 import com.medimeal.backend.domain.social.service.EmailAlreadyExistsException;
 import com.medimeal.backend.domain.social.service.SocialAccountService;
-import com.medimeal.backend.domain.user.dao.UserDao;
 import com.medimeal.backend.domain.user.dao.UserProfilesDao;
-import com.medimeal.backend.global.jwt.JwtUtil;
 
 @Controller
 public class GoogleLoginController {
@@ -32,8 +30,6 @@ public class GoogleLoginController {
 	private final RestClient restClient = RestClient.create();
 	private final SocialAccountService socialAccountService;
 	private final UserProfilesDao userProfilesDao;
-	private final JwtUtil jwtUtil;
-	private final UserDao userDao;
 
 	@Value("${google.client-id:}")
 	private String clientId;
@@ -46,12 +42,9 @@ public class GoogleLoginController {
 	@Value("${frontend.home-uri}")
 	private String frontendHomeUri;
 
-	public GoogleLoginController(SocialAccountService socialAccountService, UserProfilesDao userProfilesDao,
-			JwtUtil jwtUtil, UserDao userDao) {
+	public GoogleLoginController(SocialAccountService socialAccountService, UserProfilesDao userProfilesDao) {
 		this.socialAccountService = socialAccountService;
 		this.userProfilesDao = userProfilesDao;
-		this.jwtUtil = jwtUtil;
-		this.userDao = userDao;
 	}
 
 	@GetMapping("/oauth2/authorization/google")
@@ -162,18 +155,11 @@ public class GoogleLoginController {
 	private String redirectWithLogin(String name, String email, long userId) {
 		String message = name + "님, 구글 로그인이 완료되었습니다.";
 
-		// JWT 발급: 사이트 로그인과 동일하게 access/refresh 발급 + refresh 는 DB에 저장
-		String accessToken = jwtUtil.createAccessToken(userId, email, name);
-		String refreshToken = jwtUtil.createRefreshToken(userId);
-		userDao.updateRefreshTokenById(userId, refreshToken);
-
 		String redirectUri = frontendHomeUri
 			+ "?login=success"
 			+ "&provider=GOOGLE"
 			+ "&name=" + encode(name)
 			+ "&userId=" + userId
-			+ "&accessToken=" + encode(accessToken)
-			+ "&refreshToken=" + encode(refreshToken)
 			+ "&message=" + encode(message);
 
 		if (email != null && !email.isBlank()) {

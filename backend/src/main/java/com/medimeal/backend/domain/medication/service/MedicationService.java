@@ -28,7 +28,13 @@ public class MedicationService {
 		String normalizedItemName = requireText(itemName, "itemName");
 		int normalizedPage = normalizePage(page);
 		int normalizedSize = normalizeSize(size);
-		return medicationApiClient.searchByItemName(normalizedItemName, normalizedPage, normalizedSize);
+		int offset = (normalizedPage - 1) * normalizedSize;
+		return new MedicationSearchResponse(
+			medicationDao.searchSnapshots(normalizedItemName, offset, normalizedSize),
+			normalizedPage,
+			normalizedSize,
+			medicationDao.countSnapshots(normalizedItemName)
+		);
 	}
 
 	public MedicationSnapshot getDetail(String itemSeq) {

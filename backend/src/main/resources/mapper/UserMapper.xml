@@ -66,16 +66,4 @@
 		UPDATE users SET password = #{password} WHERE email = #{email}
 	</update>
 
-	<update id="updateRefreshTokenById">
-		UPDATE users SET refresh_token = #{refreshToken} WHERE id = #{id}
-	</update>
-
-	<select id="findRefreshTokenById" resultType="string">
-		SELECT refresh_token FROM users WHERE id = #{id} LIMIT 1
-	</select>
-
-	<select id="findRoleById" resultType="string">
-		SELECT role FROM users WHERE id = #{id} LIMIT 1
-	</select>
-
 </mapper>

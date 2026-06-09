@@ -31,10 +31,4 @@ public interface UserDao {
 	boolean existsByEmailAndNameLocal(@Param("name") String name, @Param("email") String email);
 
 	void updatePasswordByEmail(@Param("email") String email, @Param("password") String password);
-
-	void updateRefreshTokenById(@Param("id") Long id, @Param("refreshToken") String refreshToken);
-
-	String findRefreshTokenById(@Param("id") Long id);
-
-	String findRoleById(@Param("id") Long id);
 }

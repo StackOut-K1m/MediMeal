@@ -10,7 +10,6 @@ public record FoodDetailData(
 	Double calories,
 	Double carbohydrate,
 	Double protein,
-	
 	Double fat,
 	Double sodium,
 	Double sugars,

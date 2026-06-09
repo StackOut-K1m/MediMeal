@@ -2,6 +2,7 @@ package com.medimeal.backend.domain.community.dto;
 
 public class PostCreateRequest {
 
+	private Long userId;
 	private String category;
 	private String title;
 	private String content;
@@ -13,6 +14,14 @@ public class PostCreateRequest {
 		this.category = category;
 		this.title = title;
 		this.content = content;
+	}
+
+	public Long getUserId() {
+		return userId;
+	}
+
+	public void setUserId(Long userId) {
+		this.userId = userId;
 	}
 
 	public String getCategory() {

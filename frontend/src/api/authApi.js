@@ -47,22 +47,11 @@ export async function resetPassword(token, newPassword) {
   return response.json()
 }
 
-export async function refreshTokens(refreshToken) {
-  const response = await fetch('/api/auth/refresh', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ refreshToken }),
-  })
-  return response.json()
-}
-
-export async function logoutLocal(refreshToken) {
+export async function logoutLocal() {
   const response = await fetch('/api/auth/logout', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ refreshToken }),
   })
-  return response.json()
+  return response.ok
 }
 
 export async function confirmNaverSignup(token) {
