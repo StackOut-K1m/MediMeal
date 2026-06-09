@@ -111,9 +111,13 @@ public class AuthService {
 
 		String name = userDao.findNameByEmail(request.getEmail());
 		Long userId = userDao.findIdByEmail(request.getEmail());
+		String role = userDao.findRoleById(userId);
+		if (role == null) {
+			role = "USER";
+		}
 
 		// JWT 발급: access(인증용) + refresh(재발급용). refresh 는 DB에 저장해 서버가 통제(로그아웃·강제만료)한다.
-		String accessToken = jwtUtil.createAccessToken(userId, request.getEmail(), name);
+		String accessToken = jwtUtil.createAccessToken(userId, request.getEmail(), name, role);
 		String refreshToken = jwtUtil.createRefreshToken(userId);
 		userDao.updateRefreshTokenById(userId, refreshToken);
 
@@ -125,7 +129,8 @@ public class AuthService {
 			"provider", "LOCAL",
 			"userId", String.valueOf(userId),
 			"accessToken", accessToken,
-			"refreshToken", refreshToken
+			"refreshToken", refreshToken,
+			"role", role
 		);
 	}
 
@@ -144,7 +149,11 @@ public class AuthService {
 			}
 
 			UserProfileResponse profile = userDao.findProfileById(userId);
-			String newAccessToken = jwtUtil.createAccessToken(userId, profile.getEmail(), profile.getName());
+			String role = userDao.findRoleById(userId);
+			if (role == null) {
+				role = "USER";
+			}
+			String newAccessToken = jwtUtil.createAccessToken(userId, profile.getEmail(), profile.getName(), role);
 			String newRefreshToken = jwtUtil.createRefreshToken(userId);
 			userDao.updateRefreshTokenById(userId, newRefreshToken);
 

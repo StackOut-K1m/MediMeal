@@ -35,4 +35,6 @@ public interface UserDao {
 	void updateRefreshTokenById(@Param("id") Long id, @Param("refreshToken") String refreshToken);
 
 	String findRefreshTokenById(@Param("id") Long id);
+
+	String findRoleById(@Param("id") Long id);
 }

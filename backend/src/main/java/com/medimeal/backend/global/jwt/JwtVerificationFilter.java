@@ -37,10 +37,13 @@ public class JwtVerificationFilter extends OncePerRequestFilter {
 			try {
 				Claims claims = jwtUtil.getClaims(token);
 				Long userId = claims.get("userId", Number.class).longValue();
+				// 토큰에 담긴 role 로 권한을 부여한다. role claim 이 없으면 일반 사용자로 간주.
+				String role = claims.get("role", String.class);
+				String authority = "ROLE_" + (role != null ? role : "USER");
 
 				UsernamePasswordAuthenticationToken authentication =
 					new UsernamePasswordAuthenticationToken(
-						userId, null, List.of(new SimpleGrantedAuthority("ROLE_USER")));
+						userId, null, List.of(new SimpleGrantedAuthority(authority)));
 				SecurityContextHolder.getContext().setAuthentication(authentication);
 			} catch (Exception e) {
 				// 만료/형식오류/서명훼손 등: 인증하지 않고 통과한다.

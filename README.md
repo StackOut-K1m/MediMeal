@@ -26,6 +26,8 @@
 | 비밀번호 재설정 | 이름 + 이메일 확인 후 재설정 링크 발송 |
 | 내 정보 조회 | 이름, 이메일, 로그인 방식, 건강 정보 표시 (**JWT 토큰의 userId로 본인만 조회**) |
 | 내 정보 수정 | 닉네임, 전화번호, 인증 이메일, 생년월일, 성별, 키, 몸무게, 활동량, 목표, 알레르기 |
+| 건강 커뮤니티 게시판 | 글 작성/수정/삭제, 카테고리(식단 공유·질문·후기·정보공유·잡담·오류/건의), 댓글, 조회수, 페이징 |
+| 관리자 권한 | 관리자(ADMIN)는 모든 글·댓글 삭제 가능 (수정은 작성자 본인만). 관리자 지정은 DB에서 `role='ADMIN'` |
 
 ---
 
@@ -103,9 +105,11 @@ npm run dev
 
 - **연결 정보**: `jdbc:mysql://localhost:3306/medimeal` (계정: `ssafy` / `ssafy`)
 - **테이블**:
-  - `users` — 사이트·소셜 사용자 통합 (소셜은 password NULL, `refresh_token` 컬럼에 JWT refresh 저장)
+  - `users` — 사이트·소셜 사용자 통합 (소셜은 password NULL, `refresh_token`에 JWT refresh 저장, `role` 컬럼 USER/ADMIN)
   - `user_profiles` — 선택적 프로필 정보 (users와 1:1, id FK)
   - `social_accounts` — 소셜 계정 연결 (provider + provider_user_id)
+  - `posts` — 커뮤니티 게시글 (작성자 user_id FK, 카테고리, 조회수)
+  - `post_comments` — 게시글 댓글 (post_id·user_id FK)
 - **신규 DB 설정**: `backend/src/main/resources/schema.sql` 실행
 - **SQL 관리**: DAO는 `@Mapper` 인터페이스, SQL은 `backend/src/main/resources/mapper/*.xml`에 분리
 
@@ -114,9 +118,10 @@ npm run dev
 ## 인증 흐름 (JWT 기반)
 
 - **사이트 회원가입**: `POST /api/auth/signup` → 인증 메일 발송 → `/api/auth/verify?token=...` → 사용자 생성
-- **사이트 로그인**: `POST /api/auth/login` → 응답에 `userId` + `accessToken`/`refreshToken` 포함 → `localStorage` 저장
+- **사이트 로그인**: `POST /api/auth/login` → 응답에 `userId` + `accessToken`/`refreshToken` + `role` 포함 → `localStorage` 저장
 - **소셜 로그인**: 백엔드 OAuth → JWT 발급 → `/?login=success&userId=...&provider=...&accessToken=...&refreshToken=...` 리다이렉트 → `localStorage` 저장
 - **API 인증**: 요청 시 `Authorization: Bearer <accessToken>` 헤더 첨부 (axios 인터셉터 자동), 401 시 `POST /api/auth/refresh`로 자동 재발급
 - **로그아웃**: `POST /api/auth/logout` → 서버의 `refresh_token` NULL 처리 + 클라이언트 토큰 삭제
 - **비밀번호 재설정**: `POST /api/auth/forgot-password` → 재설정 링크 발송 → `/reset-password?token=...` → `POST /api/auth/reset-password`
 - **식별자**: 보호된 프로필 API는 클라이언트가 보낸 값이 아니라 **검증된 JWT 토큰의 userId**로 본인을 식별 (위변조 차단, 소셜 계정 이메일 null 대응)
+- **관리자 권한**: 로그인 시 토큰에 `role`(USER/ADMIN)을 실어 발급. 게시글·댓글 삭제는 작성자 본인 또는 ADMIN만 허용. 관리자는 DB에서 `role='ADMIN'`으로 지정

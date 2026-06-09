@@ -74,4 +74,8 @@
 		SELECT refresh_token FROM users WHERE id = #{id} LIMIT 1
 	</select>
 
+	<select id="findRoleById" resultType="string">
+		SELECT role FROM users WHERE id = #{id} LIMIT 1
+	</select>
+
 </mapper>

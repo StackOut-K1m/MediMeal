@@ -30,16 +30,24 @@ mysql -u ssafy -p < backend/src/main/resources/schema.sql
 
 | 테이블 | 설명 |
 |--------|------|
-| `users` | 사이트 계정 + 소셜 로그인 공통 사용자 (`refresh_token` 컬럼에 JWT refresh 저장) |
+| `users` | 사이트 계정 + 소셜 로그인 공통 사용자 (`refresh_token`에 JWT refresh 저장, `role` 컬럼 USER/ADMIN) |
 | `user_profiles` | 사용자 건강 정보와 비밀번호 찾기용 연락 이메일 |
 | `social_accounts` | 카카오·네이버·구글 연동 정보 |
+| `posts` | 커뮤니티 게시글 (카테고리·조회수, 작성자 user_id FK) |
+| `post_comments` | 게시글 댓글 (post_id·user_id FK) |
 
-> 기존 DB에 `refresh_token` 컬럼이 없다면(이전 버전에서 업그레이드 시) 아래 한 줄을 실행하세요.
-> `schema.sql`을 다시 실행하면 기존 데이터가 모두 삭제되므로, 데이터를 유지하려면 ALTER만 실행합니다.
+> 기존 DB를 업그레이드할 때는 `schema.sql` 재실행이 기존 데이터를 모두 삭제하므로, 데이터를 유지하려면 아래 ALTER/CREATE만 실행하세요.
 >
 > ```sql
+> -- refresh_token 컬럼이 없으면 (JWT 도입 이전 버전)
 > ALTER TABLE users ADD COLUMN refresh_token VARCHAR(512) NULL;
+> -- role 컬럼이 없으면 (관리자 권한 도입 이전 버전)
+> ALTER TABLE users ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT 'USER';
+> -- 특정 계정을 관리자로 지정 (관리자 가입 화면 없이 DB에서 직접)
+> UPDATE users SET role='ADMIN' WHERE email='admin@example.com';
 > ```
+>
+> 커뮤니티 게시판 테이블(`posts`, `post_comments`)이 없다면 `schema.sql`의 해당 `CREATE TABLE` 문만 실행하세요.
 
 `schema.sql` 마지막에는 생성된 테이블을 확인하기 위한 `select * from ...` 쿼리가 포함되어 있습니다.
 

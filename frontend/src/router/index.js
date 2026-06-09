@@ -6,7 +6,14 @@ import ProfileView from '../views/ProfileView.vue'
 import ProfileEditView from '../views/ProfileEditView.vue'
 import ForgotPasswordView from '../views/ForgotPasswordView.vue'
 import ResetPasswordView from '../views/ResetPasswordView.vue'
+import CommunityView from '../views/CommunityView.vue'
+import PostDetailView from '../views/PostDetailView.vue'
+import PostEditView from '../views/PostEditView.vue'
 import { currentUser } from '../composables/useAuth.js'
+
+const requireLogin = (_to, _from, next) => {
+  currentUser.value ? next() : next('/login')
+}
 
 const routes = [
   {
@@ -44,6 +51,28 @@ const routes = [
     beforeEnter: (_to, _from, next) => {
       currentUser.value ? next() : next('/login')
     },
+  },
+  {
+    path: '/community',
+    name: 'community',
+    component: CommunityView,
+  },
+  {
+    path: '/community/write',
+    name: 'community-write',
+    component: PostEditView,
+    beforeEnter: requireLogin,
+  },
+  {
+    path: '/community/:id',
+    name: 'community-detail',
+    component: PostDetailView,
+  },
+  {
+    path: '/community/:id/edit',
+    name: 'community-edit',
+    component: PostEditView,
+    beforeEnter: requireLogin,
   },
   {
     path: '/:pathMatch(.*)*',
