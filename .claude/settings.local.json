@@ -26,7 +26,11 @@
       "Bash(echo \"FRONTEND_EXIT=$?\")",
       "Bash(./mvnw -q dependency:tree)",
       "Bash(./mvnw dependency:tree)",
-      "Bash(git merge *)"
+      "Bash(git merge *)",
+      "Bash(git commit -m 'Merge codex/medication-test-view into feature/board' -m '- 커뮤니티 게시판/관리자 권한 + diet 식단/medication 테스트 통합 *)",
+      "Bash(git push *)",
+      "mcp__ide__getDiagnostics",
+      "PowerShell($mysql = \"C:\\\\Program Files\\\\MySQL\\\\MySQL Server 8.0\\\\bin\\\\mysql.exe\"; & $mysql -ussafy -pssafy medimeal -e \"SHOW TABLES;\" 2>&1 | Select-String -NotMatch \"Warning\")"
     ]
   }
 }
