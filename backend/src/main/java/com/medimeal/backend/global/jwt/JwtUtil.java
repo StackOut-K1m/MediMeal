@@ -34,10 +34,17 @@ public class JwtUtil {
 	}
 
 	// access token: userId/email/name 을 담아 매 요청 인증에 사용 (소셜 계정은 email 이 null 일 수 있음)
+	// role 을 지정하지 않으면 일반 사용자(USER)로 발급한다 (소셜 로그인 등 기존 호출 호환).
 	public String createAccessToken(Long userId, String email, String name) {
+		return createAccessToken(userId, email, name, "USER");
+	}
+
+	// role(USER/ADMIN) 까지 담는 access token. 사이트 로그인·토큰 재발급에서 사용한다.
+	public String createAccessToken(Long userId, String email, String name, String role) {
 		Map<String, Object> claims = new HashMap<>();
 		claims.put("userId", userId);
 		claims.put("name", name);
+		claims.put("role", role != null ? role : "USER");
 		if (email != null) {
 			claims.put("email", email);
 		}

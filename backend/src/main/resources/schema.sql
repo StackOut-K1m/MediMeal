@@ -10,6 +10,9 @@ CREATE DATABASE IF NOT EXISTS medimeal
 
 USE medimeal;
 
+DROP TABLE IF EXISTS post_comments;
+DROP TABLE IF EXISTS posts;
+DROP TABLE IF EXISTS diets;
 DROP TABLE IF EXISTS user_medications;
 DROP TABLE IF EXISTS medications;
 DROP TABLE IF EXISTS social_accounts;
@@ -26,6 +29,7 @@ CREATE TABLE IF NOT EXISTS users (
   name              VARCHAR(100) NOT NULL,
   profile_image_url VARCHAR(500)          DEFAULT NULL,
   refresh_token     VARCHAR(512)          DEFAULT NULL,        -- JWT refresh token (사이트 로그인)
+  role              VARCHAR(20)  NOT NULL DEFAULT 'USER',       -- 권한: USER | ADMIN
   created_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_users_email (email)
@@ -105,6 +109,56 @@ CREATE TABLE IF NOT EXISTS user_medications (
   CONSTRAINT fk_user_medications_medication FOREIGN KEY (medication_id) REFERENCES medications (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ------------------------------------------------------------
+-- 6. posts  (건강 커뮤니티 게시글)
+--   category: DIET(식단 공유) | QUESTION(질문) | REVIEW(후기) | INFO(정보공유) | CHAT(잡담) | FEEDBACK(오류/건의)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS posts (
+  id          BIGINT       NOT NULL AUTO_INCREMENT,
+  user_id     BIGINT       NOT NULL,
+  category    VARCHAR(20)  NOT NULL DEFAULT 'CHAT',
+  title       VARCHAR(200) NOT NULL,
+  content     TEXT         NOT NULL,
+  view_count  INT          NOT NULL DEFAULT 0,
+  created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  INDEX idx_posts_category (category),
+  INDEX idx_posts_created_at (created_at),
+  CONSTRAINT fk_posts_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- 7. post_comments  (게시글 댓글)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS post_comments (
+  id          BIGINT   NOT NULL AUTO_INCREMENT,
+  post_id     BIGINT   NOT NULL,
+  user_id     BIGINT   NOT NULL,
+  content     VARCHAR(1000) NOT NULL,
+  created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  INDEX idx_comments_post_id (post_id),
+  CONSTRAINT fk_comments_post FOREIGN KEY (post_id) REFERENCES posts (id) ON DELETE CASCADE,
+  CONSTRAINT fk_comments_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- 8. diets  (사용자별 날짜별 식단 JSON 스냅샷)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS diets (
+  id                   BIGINT   NOT NULL AUTO_INCREMENT,
+  user_id              BIGINT   NOT NULL,
+  diet_date            DATE     NOT NULL,
+  consumed_foods       JSON     NOT NULL,
+  current_medications  JSON     NOT NULL,
+  created_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_diets_user_date (user_id, diet_date),
+  CONSTRAINT fk_diets_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 select *
 from users;
 
@@ -119,3 +173,18 @@ from medications;
 
 select *
 from user_medications;
+
+select *
+from posts;
+
+select *
+from post_comments;
+
+select *
+from diets;
+
+-- ------------------------------------------------------------
+-- 관리자 지정: 위 스키마로 생성한 뒤, 특정 계정을 관리자로 승격하려면 아래를 실행.
+--   (관리자 가입 화면은 두지 않고 DB에서 직접 지정하는 것이 안전하다)
+-- ------------------------------------------------------------
+-- UPDATE users SET role = 'ADMIN' WHERE id = 1;

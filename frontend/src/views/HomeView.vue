@@ -63,6 +63,7 @@ function syncLoginQuery() {
     email:    route.query.email    || '',
     provider: route.query.provider || 'LOCAL',
     userId:   route.query.userId   ? Number(route.query.userId) : null,
+    role:     route.query.role     || 'USER',
   })
   // 소셜 로그인 리다이렉트로 전달된 JWT 토큰 저장
   if (route.query.accessToken) {

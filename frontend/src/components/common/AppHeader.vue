@@ -5,6 +5,7 @@
       <span>MediMeal</span>
     </RouterLink>
     <nav class="site-nav">
+      <RouterLink class="nav-link" to="/community">커뮤니티</RouterLink>
       <template v-if="currentUser">
         <RouterLink class="nav-profile" to="/profile">{{ currentUser.name }}님</RouterLink>
         <button class="logout-button" type="button" @click="handleLogout">로그아웃</button>
@@ -40,6 +41,14 @@ async function handleLogout() {
 </script>
 
 <style scoped>
+.nav-link {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+}
+.nav-link:hover {
+  text-decoration: underline;
+}
 .nav-profile {
   color: inherit;
   text-decoration: none;

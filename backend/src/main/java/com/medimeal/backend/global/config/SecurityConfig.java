@@ -2,6 +2,7 @@ package com.medimeal.backend.global.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -33,7 +34,10 @@ public class SecurityConfig {
 			// 나머지(로그인·회원가입·소셜 OAuth·기타 도메인)는 토큰 없이 허용.
 			.authorizeHttpRequests(auth -> auth
 				.requestMatchers("/api/user/**").authenticated()
-				.anyRequest().permitAll()
+				.requestMatchers(HttpMethod.POST, "/api/posts/**").authenticated()
+					.requestMatchers(HttpMethod.PUT, "/api/posts/**").authenticated()
+					.requestMatchers(HttpMethod.DELETE, "/api/posts/**").authenticated()
+					.anyRequest().permitAll()
 			)
 			// 자체 /api/auth/login 을 사용하므로 기본 폼 로그인/HTTP Basic 비활성화
 			.formLogin(form -> form.disable())

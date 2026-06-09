@@ -17,6 +17,8 @@ MediMeal은 사용자가 자신의 식단을 기록하고, 건강 목표에 맞�
 - 비밀번호 재설정 (이메일 링크 방식)
 - Spring Security JWT 기반 인증 (access/refresh 토큰, 사이트·소셜 공통, refresh를 DB로 통제, 비밀번호 BCrypt 저장)
 - 프로필 API 보호: `/api/user/**` 인증 강제 + 토큰의 userId로 본인 식별
+- 건강 커뮤니티 게시판 (글·댓글·카테고리·조회수·페이징, 작성자 본인/관리자 권한 분리)
+- 관리자 권한 (`users.role` USER/ADMIN, JWT role claim, 게시글·댓글 관리자 삭제)
 
 ## 앞으로 만들 주요 기능
 
@@ -46,7 +48,7 @@ MediMeal은 사용자가 자신의 식단을 기록하고, 건강 목표에 맞�
 - Frontend: Vue
 - DB: MySQL
 - 로그인/회원가입 기능은 현재 구조와 흐름을 유지한다.
-- DB는 현재 `users`, `user_profiles`, `social_accounts`를 기준으로 한다.
+- DB는 현재 `users`, `user_profiles`, `social_accounts`, `posts`, `post_comments`를 기준으로 한다.
 
 ## 참고 자료
 - `MediMeal_1차_기획_초안.pdf`

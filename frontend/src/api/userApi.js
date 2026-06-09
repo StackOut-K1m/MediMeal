@@ -3,7 +3,8 @@ import axios from 'axios'
 import { clearTokens, getAccessToken, getRefreshToken, setTokens } from '../composables/useAuth.js'
 import { refreshTokens } from './authApi.js'
 
-const api = axios.create({ baseURL: '/api' })
+// 공유 axios 인스턴스 — 인증 헤더 자동 첨부 + 401 refresh 재시도 인터셉터를 그대로 재사용
+export const api = axios.create({ baseURL: '/api' })
 
 // 모든 요청에 access token 을 Authorization 헤더로 자동 첨부
 api.interceptors.request.use((config) => {
