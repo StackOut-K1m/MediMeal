@@ -124,4 +124,4 @@ npm run dev
 - **로그아웃**: `POST /api/auth/logout` → 서버의 `refresh_token` NULL 처리 + 클라이언트 토큰 삭제
 - **비밀번호 재설정**: `POST /api/auth/forgot-password` → 재설정 링크 발송 → `/reset-password?token=...` → `POST /api/auth/reset-password`
 - **식별자**: 보호된 프로필 API는 클라이언트가 보낸 값이 아니라 **검증된 JWT 토큰의 userId**로 본인을 식별 (위변조 차단, 소셜 계정 이메일 null 대응)
-- **관리자 권한**: 로그인 시 토큰에 `role`(USER/ADMIN)을 실어 발급. 게시글·댓글 삭제는 작성자 본인 또는 ADMIN만 허용. 관리자는 DB에서 `role='ADMIN'`으로 지정.
+- **관리자 권한**: 로그인 시 토큰에 `role`(USER/ADMIN)을 실어 발급. 게시글·댓글 삭제는 작성자 본인 또는 ADMIN만 허용. 관리자는 DB에서 `role='ADMIN'`으로 지정..
