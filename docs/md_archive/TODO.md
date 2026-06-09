@@ -30,3 +30,6 @@
 - JWT 도입 여부.
 - Spring Security 도입 여부.
 - OAuth 계정 연결/해제 기능.
+- Spring Boot 4 후반 정리 단계에서 spring-boot-jackson2 의존성 제거 검토.
+현재 diet/food 도메인에서 com.fasterxml.jackson.* API를 직접 사용 중이므로,
+Jackson 3 또는 Boot 4 권장 JSON 처리 방식으로 리팩터링 필요.
