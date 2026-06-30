@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.medimeal.backend.domain.user.dao.UserDao">
+
+	<select id="existsByEmail" resultType="boolean">
+		SELECT COUNT(*) > 0 FROM users WHERE email = #{email}
+	</select>
+
+	<insert id="insertLocalUser" parameterType="com.medimeal.backend.domain.user.dto.UserInsert"
+		useGeneratedKeys="true" keyProperty="id">
+		INSERT INTO users (email, password, name)
+		VALUES (#{email}, #{password}, #{name})
+	</insert>
+
+	<select id="findNameByEmail" resultType="string">
+		SELECT name FROM users WHERE email = #{email}
+	</select>
+
+	<select id="findPasswordByEmail" resultType="string">
+		SELECT password FROM users WHERE email = #{email} LIMIT 1
+	</select>
+
+	<select id="findPasswordById" resultType="string">
+		SELECT password FROM users WHERE id = #{id} LIMIT 1
+	</select>
+
+	<select id="findIdByEmail" resultType="long">
+		SELECT id FROM users WHERE email = #{email} LIMIT 1
+	</select>
+
+	<select id="findEmailById" resultType="string">
+		SELECT email FROM users WHERE id = #{id} LIMIT 1
+	</select>
+
+	<select id="findNameById" resultType="string">
+		SELECT name FROM users WHERE id = #{id} LIMIT 1
+	</select>
+
+	<select id="findProfileImageUrlById" resultType="string">
+		SELECT profile_image_url FROM users WHERE id = #{id} LIMIT 1
+	</select>
+
+	<delete id="deleteById">
+		DELETE FROM users WHERE id = #{id}
+	</delete>
+
+	<select id="findRoleByEmail" resultType="string">
+		SELECT role FROM users WHERE email = #{email} LIMIT 1
+	</select>
+
+	<select id="findRoleById" resultType="string">
+		SELECT role FROM users WHERE id = #{id} LIMIT 1
+	</select>
+
+	<update id="updateSocialUser">
+		UPDATE users
+		SET email = COALESCE(#{email}, email),
+		    profile_image_url = CASE
+		      WHEN profile_image_url LIKE '/uploads/profile-images/%' THEN profile_image_url
+		      ELSE #{profileImageUrl}
+		    END
+		WHERE id = #{userId}
+	</update>
+
+	<update id="updateNameById">
+		UPDATE users SET name = #{name} WHERE id = #{id}
+	</update>
+
+	<update id="updateProfileImageById">
+		UPDATE users SET profile_image_url = #{profileImageUrl} WHERE id = #{id}
+	</update>
+
+	<select id="findProfileById" resultType="com.medimeal.backend.domain.user.dto.UserProfileResponse">
+		SELECT u.id, u.name, u.email, u.profile_image_url,
+		       up.nickname, up.phone, up.birth_date, up.gender,
+		       up.height, up.weight, up.target_weight, up.activity_level, up.health_goal, up.allergy,
+		       up.contact_email,
+		       CASE WHEN u.password IS NOT NULL THEN 'LOCAL' ELSE COALESCE(sa.provider, 'LOCAL') END AS provider
+		FROM users u
+		LEFT JOIN user_profiles up ON up.id = u.id
+		LEFT JOIN social_accounts sa ON sa.user_id = u.id
+		WHERE u.id = #{id}
+		LIMIT 1
+	</select>
+
+	<insert id="insertSocialUser" parameterType="com.medimeal.backend.domain.user.dto.UserInsert"
+		useGeneratedKeys="true" keyProperty="id">
+		INSERT INTO users (email, password, name, profile_image_url)
+		VALUES (#{email}, NULL, #{name}, #{profileImageUrl})
+	</insert>
+
+	<select id="existsByEmailAndNameLocal" resultType="boolean">
+		SELECT COUNT(*) > 0 FROM users
+		WHERE email = #{email} AND name = #{name} AND password IS NOT NULL
+	</select>
+
+	<update id="updatePasswordByEmail">
+		UPDATE users SET password = #{password} WHERE email = #{email}
+	</update>
+
+</mapper>

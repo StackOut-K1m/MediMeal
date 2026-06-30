@@ -1,0 +1,193 @@
+:root {
+  /* Brand and status colors */
+  --color-primary: #2f7d51;
+  --color-primary-strong: #236040;
+  --color-primary-dashboard: #2d8a5e;
+  --color-accent: #008f8a;
+  --color-danger: #c0392b;
+  --color-danger-soft: #d94f3d;
+  --color-warning: #f4845f;
+  --color-purple: #8b5cf6;
+  --color-feature-green: #5d9c59;
+  --color-feature-coral: #e0584a;
+  --color-feature-amber: #c98a1e;
+  --color-visual-green: #7fb069;
+  --color-visual-coral: #ef6f61;
+  --color-provider-kakao: #c9a227;
+  --color-provider-naver: #2e9e63;
+  --color-provider-google: #5b7cc4;
+  --color-chart-blue: #3b82f6;
+  --color-chart-amber: #f59e0b;
+  --color-chart-pink: #ec4899;
+  --color-primary-tint: rgb(47 125 81 / 14%);
+  --color-feature-green-tint: rgb(127 176 105 / 16%);
+  --color-feature-green-tint-strong: rgb(127 176 105 / 18%);
+  --color-feature-coral-tint: rgb(239 111 97 / 16%);
+  --color-feature-amber-tint: rgb(242 204 143 / 22%);
+  --color-feature-amber-tint-strong: rgb(242 204 143 / 28%);
+  --color-feature-pink-tint: rgb(232 77 114 / 16%);
+
+  /* Text colors */
+  --color-text: #253033;
+  --color-text-strong: #17212b;
+  --color-text-heading: #20302a;
+  --color-text-secondary: #6b7a7d;
+  --color-text-muted: #6a7f72;
+  --color-text-soft: #8a9893;
+  --color-text-dim: #84938f;
+  --color-text-slate: #536269;
+  --color-text-cool: #5f6e75;
+  --color-text-green-muted: #5a6b66;
+  --color-text-body-muted: #5b6b70;
+  --color-text-chat: #203126;
+  --color-text-chat-muted: #66756d;
+  --color-text-legacy: #69777b;
+  --color-ink: #151f28;
+  --color-ink-soft: #243039;
+  --color-heading-green: #1a2e23;
+  --color-option-text: #3a4a45;
+
+  /* Surfaces and borders */
+  --color-white: #fff;
+  --color-page: #f4f7f5;
+  --color-page-soft: #f7faf5;
+  --color-surface-soft: #fbfdfc;
+  --color-surface-green: #eef6f1;
+  --color-surface-green-strong: #f0f8f3;
+  --color-surface-green-muted: #ecf4ef;
+  --color-surface-green-pale: #eaf5ee;
+  --color-surface-mint: #edf2ef;
+  --color-surface-cool: #edf2f3;
+  --color-surface-cool-soft: #eef3f0;
+  --color-surface-neutral: #eef2ef;
+  --color-surface-subtle: #f7faf7;
+  --color-surface-danger: #f7eeee;
+  --color-border: #d6e1db;
+  --color-border-green: #d6e3da;
+  --color-border-green-soft: #dce7d8;
+  --color-border-cool: #d8e3e4;
+  --color-border-cool-soft: #dce7e9;
+  --color-border-muted: #e0e8ea;
+  --color-border-pale: #e5ecee;
+  --color-border-card: #e4ece7;
+  --color-border-card-soft: #e3ebed;
+  --color-border-subtle: #dde6e7;
+  --color-border-light: #e8eff0;
+  --color-border-legacy: #adc9b5;
+  --color-border-dashboard: #e7eee9;
+  --color-border-form: #cfe0d3;
+  --color-border-option: #e4ebed;
+  --color-border-option-soft: #e3ede4;
+  --color-border-control: #e1e9e4;
+  --color-placeholder: #b3bfba;
+  --color-placeholder-cool: #9aa7ac;
+  --color-placeholder-legacy: #a8b8b0;
+  --color-danger-border: #e7a89f;
+  --color-warm: #f2cc8f;
+  --color-ring-track: #e7efe9;
+
+  /* Product polish */
+  --color-brand-50: #f2fbf6;
+  --color-brand-100: #dcf4e6;
+  --color-brand-200: #b9e5ca;
+  --color-brand-400: #55b77d;
+  --color-brand-500: #349d66;
+  --color-brand-600: #247d50;
+  --color-brand-800: #174a32;
+  --color-canvas: #f3f8f4;
+  --color-canvas-deep: #eaf3ed;
+  --color-surface-glass: rgb(255 255 255 / 84%);
+  --color-surface-glass-strong: rgb(255 255 255 / 94%);
+  --color-border-glass: rgb(80 133 102 / 15%);
+  --color-border-glow: rgb(52 157 102 / 28%);
+  --gradient-brand: linear-gradient(135deg, #349d66 0%, #247d50 58%, #196842 100%);
+  --gradient-brand-soft: linear-gradient(135deg, #f2fbf6 0%, #e7f6ed 48%, #f9fcfa 100%);
+  --gradient-canvas:
+    radial-gradient(circle at 12% 10%, rgb(85 183 125 / 9%), transparent 28%),
+    radial-gradient(circle at 88% 18%, rgb(242 204 143 / 11%), transparent 25%),
+    linear-gradient(180deg, #f6faf7 0%, #f1f7f3 100%);
+
+  /* Spacing scale */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 10px;
+  --space-6: 12px;
+  --space-7: 14px;
+  --space-8: 16px;
+  --space-9: 18px;
+  --space-10: 20px;
+  --space-11: 22px;
+  --space-12: 24px;
+  --space-14: 28px;
+  --space-16: 32px;
+  --space-18: 36px;
+  --space-20: 40px;
+  --space-24: 48px;
+  --space-28: 56px;
+  --space-32: 64px;
+  --space-36: 72px;
+
+  /* Typography */
+  --font-family-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-size-2xs: 11px;
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-md: 14px;
+  --font-size-base-sm: 15px;
+  --font-size-base: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 20px;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-weight-black: 900;
+
+  /* Shape */
+  --radius-0: 0;
+  --radius-xs: 6px;
+  --radius-7: 7px;
+  --radius-sm: 8px;
+  --radius-9: 9px;
+  --radius-md: 10px;
+  --radius-11: 11px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-15: 15px;
+  --radius-2xl: 16px;
+  --radius-3xl: 18px;
+  --radius-4xl: 20px;
+  --radius-22: 22px;
+  --radius-5xl: 24px;
+  --radius-6xl: 28px;
+  --radius-round: 50%;
+  --radius-pill: 999px;
+  --radius-pill-compact: 99px;
+
+  /* Elevation */
+  --shadow-card: 0 10px 24px rgb(23 33 43 / 4%);
+  --shadow-card-strong: 0 10px 24px rgb(23 33 43 / 5%);
+  --shadow-control: 0 2px 6px rgb(23 33 43 / 12%);
+  --shadow-focus-primary: 0 0 0 3px rgb(47 125 81 / 14%);
+  --shadow-soft: 0 8px 18px rgb(23 33 43 / 4%);
+  --shadow-popover: 0 20px 48px rgb(16 24 32 / 22%);
+  --shadow-xs: 0 1px 2px rgb(23 56 39 / 5%);
+  --shadow-sm: 0 6px 18px rgb(23 56 39 / 7%);
+  --shadow-md: 0 14px 34px rgb(23 56 39 / 9%);
+  --shadow-lg: 0 24px 60px rgb(23 56 39 / 12%);
+  --shadow-hover: 0 18px 42px rgb(23 92 57 / 14%);
+  --shadow-brand: 0 12px 26px rgb(36 125 80 / 24%);
+  --shadow-brand-hover: 0 16px 34px rgb(36 125 80 / 30%);
+  --focus-ring: 0 0 0 4px rgb(52 157 102 / 16%);
+
+  /* Motion */
+  --duration-instant: 0.14s;
+  --duration-fast: 0.16s;
+  --duration-normal: 0.18s;
+  --duration-moderate: 0.2s;
+  --duration-slow: 0.22s;
+  --ease-standard: ease;
+  --ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+}

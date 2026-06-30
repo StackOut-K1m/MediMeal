@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.medimeal.backend.domain.food.dao.FoodDao">
+
+	<select id="searchFoods" resultType="com.medimeal.backend.domain.food.dto.FoodSummaryResponse">
+		SELECT f.id AS food_id,
+		       f.food_cd AS external_id,
+		       f.food_nm_kr AS name,
+		       f.food_cat1_nm AS category,
+		       NULL AS serving_size,
+		       f.serving_size AS serving_unit,
+		       f.serving_weight_g AS serving_weight,
+		       f.energy_kcal AS calories,
+		       f.carbohydrate_g AS carbohydrate,
+		       f.protein_g AS protein,
+		       f.fat_g AS fat,
+		       f.sodium_mg AS sodium,
+		       f.source
+		FROM foods f
+		WHERE
+		<choose>
+			<when test="ftKeyword != null">
+				MATCH(f.food_nm_kr) AGAINST(#{ftKeyword} IN BOOLEAN MODE)
+			</when>
+			<otherwise>
+				( f.search_name_normalized LIKE CONCAT(#{normalizedKeyword}, '%')
+				  OR f.food_nm_kr LIKE CONCAT('%', #{keyword}, '%') )
+			</otherwise>
+		</choose>
+		ORDER BY CASE
+			         WHEN f.food_nm_kr = #{keyword} THEN 0
+			         WHEN f.search_name_normalized = #{normalizedKeyword} THEN 1
+			         WHEN f.search_name_normalized LIKE CONCAT(#{normalizedKeyword}, '%') THEN 2
+			         WHEN f.food_nm_kr LIKE CONCAT(#{keyword}, '%') THEN 3
+			         ELSE 9
+		         END,
+		         f.is_basic_food DESC,
+		         f.search_priority ASC,
+		         CHAR_LENGTH(f.search_name_normalized) ASC,
+		         f.food_nm_kr
+		LIMIT #{size} OFFSET #{offset}
+	</select>
+
+	<select id="countFoods" resultType="int">
+		SELECT COUNT(*) FROM foods f
+		WHERE
+		<choose>
+			<when test="ftKeyword != null">
+				MATCH(f.food_nm_kr) AGAINST(#{ftKeyword} IN BOOLEAN MODE)
+			</when>
+			<otherwise>
+				( f.search_name_normalized LIKE CONCAT(#{normalizedKeyword}, '%')
+				  OR f.food_nm_kr LIKE CONCAT('%', #{keyword}, '%') )
+			</otherwise>
+		</choose>
+	</select>
+
+	<select id="findFoodById" resultType="com.medimeal.backend.domain.food.dto.FoodDetailData">
+		SELECT id AS food_id,
+		       food_cd AS external_id,
+		       food_nm_kr AS name,
+		       food_cat1_nm AS category,
+		       NULL AS serving_size,
+		       serving_size AS serving_unit,
+		       serving_weight_g AS serving_weight,
+		       energy_kcal AS calories,
+		       carbohydrate_g AS carbohydrate,
+		       protein_g AS protein,
+		       fat_g AS fat,
+		       sodium_mg AS sodium,
+		       sugars_g AS sugars,
+		       source
+		FROM foods
+		WHERE id = #{foodId}
+		LIMIT 1
+	</select>
+
+	<select id="findFoodByFoodCode" resultType="com.medimeal.backend.domain.food.dto.FoodDetailData">
+		SELECT id AS food_id,
+		       food_cd AS external_id,
+		       food_nm_kr AS name,
+		       food_cat1_nm AS category,
+		       NULL AS serving_size,
+		       serving_size AS serving_unit,
+		       serving_weight_g AS serving_weight,
+		       energy_kcal AS calories,
+		       carbohydrate_g AS carbohydrate,
+		       protein_g AS protein,
+		       fat_g AS fat,
+		       sodium_mg AS sodium,
+		       sugars_g AS sugars,
+		       source
+		FROM foods
+		WHERE food_cd = #{foodCd}
+		LIMIT 1
+	</select>
+
+	<!-- 중복 이름(uq_foods_food_nm_kr) 또는 중복 코드(uq_foods_food_cd)는 INSERT IGNORE로 건너뛴다.
+	     즉 같은 이름은 먼저 적재된 1건만 저장되고, 재적재 시 기존 행은 갱신하지 않는다. -->
+	<insert id="upsertSnapshot" parameterType="com.medimeal.backend.domain.food.dto.FoodSnapshot">
+		INSERT IGNORE INTO foods
+		  (food_cd, food_nm_kr, food_cat1_nm,
+		   serving_size, serving_weight_g,
+		   energy_kcal, carbohydrate_g, protein_g, fat_g, sugars_g, sodium_mg,
+		   source)
+		VALUES
+		  (#{foodCd}, #{foodNmKr}, #{foodCat1Nm},
+		   #{servingSize}, #{servingWeight},
+		   #{energyKcal}, #{carbohydrate}, #{protein}, #{fat}, #{sugars}, #{sodium},
+		   #{sourceOrDefault})
+	</insert>
+
+	<!-- 내 식품 목록: 동일 (user_id, food_id)는 메모/수량 갱신, 스케줄은 정기 등록 시에만 갱신 -->
+	<insert id="insertUserFood">
+		INSERT INTO user_foods (user_id, food_id, memo, quantity, amount, amount_unit, start_date, end_date, interval_days, meal_times, is_favorite)
+		VALUES (#{userId}, #{foodId}, #{memo}, #{quantity}, #{amount}, #{amountUnit},
+		        #{startDate}, #{endDate}, #{intervalDays}, #{mealTimesJson}, COALESCE(#{favorite}, 0))
+		ON DUPLICATE KEY UPDATE
+		  memo          = VALUES(memo),
+		  is_favorite   = CASE WHEN #{favorite} IS NULL THEN is_favorite ELSE VALUES(is_favorite) END,
+		  quantity      = CASE
+		                    WHEN VALUES(start_date) IS NULL
+		                     AND VALUES(interval_days) IS NULL
+		                     AND VALUES(meal_times) IS NULL THEN quantity
+			                    ELSE VALUES(quantity)
+			                  END,
+		  amount        = CASE
+		                    WHEN VALUES(start_date) IS NULL
+		                     AND VALUES(interval_days) IS NULL
+		                     AND VALUES(meal_times) IS NULL THEN amount
+		                    ELSE VALUES(amount)
+		                  END,
+		  amount_unit   = CASE
+		                    WHEN VALUES(start_date) IS NULL
+		                     AND VALUES(interval_days) IS NULL
+		                     AND VALUES(meal_times) IS NULL THEN amount_unit
+		                    ELSE VALUES(amount_unit)
+		                  END,
+		  start_date    = CASE
+		                    WHEN VALUES(start_date) IS NULL
+		                     AND VALUES(interval_days) IS NULL
+		                     AND VALUES(meal_times) IS NULL THEN start_date
+		                    ELSE VALUES(start_date)
+		                  END,
+		  end_date      = CASE
+		                    WHEN VALUES(start_date) IS NULL
+		                     AND VALUES(interval_days) IS NULL
+		                     AND VALUES(meal_times) IS NULL THEN end_date
+		                    ELSE VALUES(end_date)
+		                  END,
+		  interval_days = CASE
+		                    WHEN VALUES(start_date) IS NULL
+		                     AND VALUES(interval_days) IS NULL
+		                     AND VALUES(meal_times) IS NULL THEN interval_days
+		                    ELSE VALUES(interval_days)
+		                  END,
+		  meal_times    = CASE
+		                    WHEN VALUES(start_date) IS NULL
+		                     AND VALUES(interval_days) IS NULL
+		                     AND VALUES(meal_times) IS NULL THEN meal_times
+		                    ELSE VALUES(meal_times)
+		                  END
+	</insert>
+
+	<select id="findUserFoods" resultType="com.medimeal.backend.domain.food.dto.UserFoodRow">
+		SELECT uf.id AS user_food_id,
+		       f.id AS food_id,
+		       f.food_cd AS external_id,
+		       f.food_nm_kr AS name,
+		       f.food_cat1_nm AS category,
+		       f.serving_size AS serving_unit,
+		       f.serving_weight_g AS serving_weight,
+		       f.energy_kcal AS calories,
+		       f.carbohydrate_g AS carbohydrate,
+		       f.protein_g AS protein,
+		       f.fat_g AS fat,
+		       f.sodium_mg AS sodium,
+		       f.sugars_g AS sugars,
+		       f.source,
+		       uf.memo,
+		       uf.quantity,
+		       uf.amount,
+		       uf.amount_unit,
+		       uf.start_date,
+		       uf.end_date,
+		       uf.interval_days,
+		       CAST(uf.meal_times AS CHAR) AS meal_times_json,
+		       uf.is_favorite
+		FROM user_foods uf
+		JOIN foods f ON f.id = uf.food_id
+		WHERE uf.user_id = #{userId}
+		ORDER BY uf.created_at DESC, uf.id DESC
+	</select>
+
+	<select id="findScheduleCandidates" resultType="com.medimeal.backend.domain.food.dto.UserFoodRow">
+		SELECT uf.id AS user_food_id,
+		       f.id AS food_id,
+		       f.food_cd AS external_id,
+		       f.food_nm_kr AS name,
+		       f.food_cat1_nm AS category,
+		       f.serving_size AS serving_unit,
+		       f.serving_weight_g AS serving_weight,
+		       f.energy_kcal AS calories,
+		       f.carbohydrate_g AS carbohydrate,
+		       f.protein_g AS protein,
+		       f.fat_g AS fat,
+		       f.sodium_mg AS sodium,
+		       f.sugars_g AS sugars,
+		       f.source,
+		       uf.memo,
+		       uf.quantity,
+		       uf.amount,
+		       uf.amount_unit,
+		       uf.start_date,
+		       uf.end_date,
+		       uf.interval_days,
+		       CAST(uf.meal_times AS CHAR) AS meal_times_json,
+		       uf.is_favorite
+		FROM user_foods uf
+		JOIN foods f ON f.id = uf.food_id
+		WHERE uf.user_id = #{userId}
+		  AND uf.start_date IS NOT NULL
+		  AND uf.interval_days IS NOT NULL
+		  AND uf.interval_days &gt; 0
+		  AND uf.meal_times IS NOT NULL
+		  AND uf.start_date &lt;= #{monthEnd}
+		  AND (uf.end_date IS NULL OR uf.end_date &gt;= #{monthStart})
+		ORDER BY uf.start_date, f.food_nm_kr
+	</select>
+
+	<update id="updateFoodSchedule">
+		UPDATE user_foods
+		SET start_date = #{startDate},
+		    end_date = #{endDate},
+		    interval_days = #{intervalDays},
+		    meal_times = #{mealTimesJson},
+		    quantity = #{quantity},
+		    amount = #{amount},
+		    amount_unit = #{amountUnit},
+		    memo = #{memo}
+		WHERE id = #{userFoodId} AND user_id = #{userId}
+	</update>
+
+	<update id="clearFoodSchedule">
+		UPDATE user_foods
+		SET start_date = NULL,
+		    end_date = NULL,
+		    interval_days = NULL,
+		    meal_times = NULL
+		WHERE id = #{userFoodId} AND user_id = #{userId}
+	</update>
+
+	<update id="clearUserFoodFavorite">
+		UPDATE user_foods
+		SET is_favorite = 0
+		WHERE id = #{userFoodId} AND user_id = #{userId}
+	</update>
+
+	<delete id="deleteUserFoodIfUnused">
+		DELETE FROM user_foods
+		WHERE id = #{userFoodId} AND user_id = #{userId}
+		  AND is_favorite = 0
+		  AND start_date IS NULL
+		  AND interval_days IS NULL
+		  AND meal_times IS NULL
+	</delete>
+
+</mapper>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.medimeal.backend.domain.community.dao.PostDao">
+
+	<insert id="insertPost" parameterType="com.medimeal.backend.domain.community.dto.PostInsert"
+		useGeneratedKeys="true" keyProperty="id">
+		INSERT INTO posts (user_id, category, title, content)
+		VALUES (#{userId}, #{category}, #{title}, #{content})
+	</insert>
+
+	<select id="findPostById" resultType="com.medimeal.backend.domain.community.dto.PostDetail">
+		SELECT p.id, p.category, p.title, p.content,
+		       p.user_id, u.name AS author_name,
+		       p.view_count, p.created_at, p.updated_at
+		FROM posts p
+		JOIN users u ON u.id = p.user_id
+		WHERE p.id = #{postId}
+	</select>
+
+	<select id="findPosts" resultType="com.medimeal.backend.domain.community.dto.PostSummary">
+		SELECT p.id, p.category, p.title,
+		       p.user_id, u.name AS author_name,
+		       p.view_count,
+		       (SELECT COUNT(*) FROM post_comments c WHERE c.post_id = p.id) AS comment_count,
+		       p.created_at
+		FROM posts p
+		JOIN users u ON u.id = p.user_id
+		WHERE p.category = #{category}
+		<if test="category == 'QNA' and !isAdmin">
+			AND p.user_id = #{userId}
+		</if>
+		ORDER BY p.id DESC
+		LIMIT #{size} OFFSET #{offset}
+	</select>
+
+	<select id="countPosts" resultType="long">
+		SELECT COUNT(*)
+		FROM posts p
+		WHERE p.category = #{category}
+		<if test="category == 'QNA' and !isAdmin">
+			AND p.user_id = #{userId}
+		</if>
+	</select>
+
+	<update id="increaseViewCount">
+		UPDATE posts SET view_count = view_count + 1 WHERE id = #{postId}
+	</update>
+
+	<update id="updatePost">
+		UPDATE posts
+		SET category = #{category},
+		    title = #{title},
+		    content = #{content}
+		WHERE id = #{postId}
+	</update>
+
+	<delete id="deletePost">
+		DELETE FROM posts WHERE id = #{postId}
+	</delete>
+
+</mapper>

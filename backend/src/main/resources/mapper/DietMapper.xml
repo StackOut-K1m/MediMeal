@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.medimeal.backend.domain.diet.dao.DietDao">
+
+	<insert id="insertEmpty">
+		INSERT INTO diets (user_id, diet_date, consumed_foods, current_medications)
+		VALUES (#{userId}, #{dietDate}, JSON_ARRAY(), JSON_ARRAY())
+		ON DUPLICATE KEY UPDATE id = id
+	</insert>
+
+	<select id="findByUserIdAndDate" resultType="com.medimeal.backend.domain.diet.dto.DietRow">
+		SELECT id, user_id, diet_date, consumed_foods, current_medications
+		FROM diets
+		WHERE user_id = #{userId} AND diet_date = #{dietDate}
+		LIMIT 1
+	</select>
+
+	<select id="findByUserIdAndDateForUpdate" resultType="com.medimeal.backend.domain.diet.dto.DietRow">
+		SELECT id, user_id, diet_date, consumed_foods, current_medications
+		FROM diets
+		WHERE user_id = #{userId} AND diet_date = #{dietDate}
+		LIMIT 1
+		FOR UPDATE
+	</select>
+
+	<select id="findRecentByUserId" resultType="com.medimeal.backend.domain.diet.dto.DietRow">
+		SELECT id, user_id, diet_date, consumed_foods, current_medications
+		FROM diets
+		WHERE user_id = #{userId}
+		ORDER BY diet_date DESC
+		LIMIT #{limit}
+	</select>
+
+	<select id="findByUserIdAndDateRange" resultType="com.medimeal.backend.domain.diet.dto.DietRow">
+		SELECT id, user_id, diet_date, consumed_foods, current_medications
+		FROM diets
+		WHERE user_id = #{userId} AND diet_date BETWEEN #{start} AND #{end}
+		ORDER BY diet_date ASC
+	</select>
+
+	<update id="updateFoods">
+		UPDATE diets
+		SET consumed_foods = #{consumedFoods}
+		WHERE id = #{id}
+	</update>
+
+	<update id="updateMedications">
+		UPDATE diets
+		SET current_medications = #{currentMedications}
+		WHERE id = #{id}
+	</update>
+
+	<!-- 최근 사용 식품 (DB 저장) — 수량/단위가 다르면 별도 행으로 누적 -->
+	<insert id="upsertRecentFood">
+		INSERT INTO recent_foods (user_id, food_id, amount, amount_unit)
+		VALUES (#{userId}, #{foodId}, #{amount}, #{amountUnit})
+		ON DUPLICATE KEY UPDATE
+			last_used_at = CURRENT_TIMESTAMP
+	</insert>
+
+	<select id="findRecentFoods" resultType="com.medimeal.backend.domain.diet.dto.RecentFoodItem">
+		SELECT rf.id AS id,
+		       rf.food_id AS foodId,
+		       f.food_nm_kr AS name,
+		       f.energy_kcal AS calories,
+		       f.serving_weight_g AS servingWeight,
+		       rf.amount AS amount,
+		       rf.amount_unit AS amountUnit
+		FROM recent_foods rf
+		JOIN foods f ON f.id = rf.food_id
+		WHERE rf.user_id = #{userId}
+		ORDER BY rf.last_used_at DESC
+		LIMIT #{limit}
+	</select>
+
+	<delete id="deleteRecentFood">
+		DELETE FROM recent_foods WHERE user_id = #{userId} AND id = #{id}
+	</delete>
+
+	<!-- 최근 사용 약 (DB 저장) — 복용량이 다르면 별도 행으로 누적 -->
+	<insert id="upsertRecentMedication">
+		INSERT INTO recent_medications (user_id, medication_id, dosage)
+		SELECT #{userId}, m.id, #{dosage} FROM medications m WHERE m.item_seq = #{itemSeq}
+		ON DUPLICATE KEY UPDATE last_used_at = CURRENT_TIMESTAMP
+	</insert>
+
+	<select id="findRecentMedications" resultType="com.medimeal.backend.domain.diet.dto.RecentMedicationItem">
+		SELECT rm.id AS id,
+		       m.item_seq AS itemSeq,
+		       m.item_name AS itemName,
+		       m.entp_name AS entpName,
+		       m.efcy_qesitm AS efcyQesitm,
+		       m.item_image AS itemImage,
+		       m.source AS source,
+		       rm.dosage AS dosage
+		FROM recent_medications rm
+		JOIN medications m ON m.id = rm.medication_id
+		WHERE rm.user_id = #{userId}
+		ORDER BY rm.last_used_at DESC
+		LIMIT #{limit}
+	</select>
+
+	<delete id="deleteRecentMedication">
+		DELETE FROM recent_medications WHERE user_id = #{userId} AND id = #{id}
+	</delete>
+
+</mapper>

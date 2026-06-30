@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.medimeal.backend.domain.dashboard.dao.DashboardDao">
+	<select id="findAiAdvice" resultType="com.medimeal.backend.domain.dashboard.dto.DashboardAiAdviceRow">
+		SELECT id, user_id, advice_date, input_hash, prompt_version, model_name,
+		       advice_json, generated_at
+		FROM dashboard_ai_advices
+		WHERE user_id = #{userId} AND advice_date = #{adviceDate}
+		LIMIT 1
+	</select>
+
+	<insert id="upsertAiAdvice">
+		INSERT INTO dashboard_ai_advices (
+			user_id, advice_date, input_hash, prompt_version, model_name, advice_json
+		) VALUES (
+			#{userId}, #{adviceDate}, #{inputHash}, #{promptVersion}, #{modelName}, CAST(#{adviceJson} AS JSON)
+		)
+		ON DUPLICATE KEY UPDATE
+			input_hash = VALUES(input_hash),
+			prompt_version = VALUES(prompt_version),
+			model_name = VALUES(model_name),
+			advice_json = VALUES(advice_json),
+			generated_at = CURRENT_TIMESTAMP
+	</insert>
+
+	<select id="findWeightRecords" resultType="com.medimeal.backend.domain.dashboard.dto.WeightRecord">
+		SELECT record_date, weight
+		FROM weight_records
+		WHERE user_id = #{userId} AND record_date BETWEEN #{start} AND #{end}
+		ORDER BY record_date ASC
+	</select>
+
+	<select id="countPeers" resultType="int">
+		SELECT COUNT(*)
+		FROM user_profiles
+		WHERE id != #{userId}
+		  AND gender = #{gender}
+		  AND birth_date IS NOT NULL
+		  AND FLOOR(TIMESTAMPDIFF(YEAR, birth_date, #{asOf}) / 10) = #{ageBand}
+	</select>
+
+	<select id="findPeerDietRows" resultType="com.medimeal.backend.domain.dashboard.dto.PeerDietRow">
+		SELECT d.user_id, d.diet_date, d.consumed_foods, d.current_medications,
+		       COALESCE(up.target_calories, 2000) AS target_calories,
+		       COALESCE(up.target_protein, 60) AS target_protein,
+		       COALESCE(up.target_sodium, 2000) AS target_sodium
+		FROM diets d
+		JOIN user_profiles up ON up.id = d.user_id
+		WHERE d.user_id != #{userId}
+		  AND up.gender = #{gender}
+		  AND up.birth_date IS NOT NULL
+		  AND FLOOR(TIMESTAMPDIFF(YEAR, up.birth_date, #{asOf}) / 10) = #{ageBand}
+		  AND d.diet_date BETWEEN #{start} AND #{end}
+		ORDER BY d.user_id, d.diet_date
+	</select>
+</mapper>

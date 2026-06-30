@@ -1,0 +1,27 @@
+.metadata/
+.vscode/
+.codex_tmp/
+
+# Build, dependency, IDE output
+**/target/
+**/node_modules/
+**/dist/
+backend/bin/
+backend/uploads/
+uploads/
+
+# Local secrets and environment overrides
+.env
+.env.*
+!.env.example
+*.local.properties
+application-local.properties
+backend/src/main/resources/application-local.properties
+backend/src/main/resources/application-secret.properties
+backend/src/main/resources/application-secrets.properties
+
+# Local runtime output
+*.log
+
+# Local design workspace
+/MediMeal 대시보드 디자인/

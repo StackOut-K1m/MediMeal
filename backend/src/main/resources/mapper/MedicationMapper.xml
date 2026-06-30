@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.medimeal.backend.domain.medication.dao.MedicationDao">
+
+	<!-- 중복 이름(uq_medications_item_name) 또는 중복 코드(uq_medications_item_seq)는 INSERT IGNORE로 건너뛴다.
+	     즉 같은 이름은 먼저 적재된 1건만 저장되고, 재적재 시 기존 행은 갱신하지 않는다. -->
+	<insert id="upsertSnapshot" parameterType="com.medimeal.backend.domain.medication.dto.MedicationSnapshot">
+		INSERT IGNORE INTO medications
+		  (item_seq, entp_name, item_name, efcy_qesitm, use_method_qesitm,
+		   atpn_warn_qesitm, atpn_qesitm, intrc_qesitm, se_qesitm,
+		   deposit_method_qesitm, item_image, bizrno, open_de, update_de, source)
+		VALUES
+		  (#{itemSeq}, #{entpName}, #{itemName}, #{efcyQesitm}, #{useMethodQesitm},
+		   #{atpnWarnQesitm}, #{atpnQesitm}, #{intrcQesitm}, #{seQesitm},
+		   #{depositMethodQesitm}, #{itemImage}, #{bizrno}, #{openDe}, #{updateDe}, #{source})
+	</insert>
+
+	<select id="findSnapshotByItemSeq" resultType="com.medimeal.backend.domain.medication.dto.MedicationSnapshot">
+		SELECT id, item_seq, entp_name, item_name, efcy_qesitm, use_method_qesitm,
+		       atpn_warn_qesitm, atpn_qesitm, intrc_qesitm, se_qesitm,
+		       deposit_method_qesitm, item_image, bizrno, open_de, update_de, source
+		FROM medications
+		WHERE item_seq = #{itemSeq}
+		LIMIT 1
+	</select>
+
+	<select id="searchSnapshots" resultType="com.medimeal.backend.domain.medication.dto.MedicationSnapshot">
+		SELECT m.id, m.item_seq, m.entp_name, m.item_name, m.efcy_qesitm, m.use_method_qesitm,
+		       m.atpn_warn_qesitm, m.atpn_qesitm, m.intrc_qesitm, m.se_qesitm,
+		       m.deposit_method_qesitm, m.item_image, m.bizrno, m.open_de, m.update_de, m.source
+		FROM medications m
+		WHERE m.item_name LIKE CONCAT('%', #{itemName}, '%')
+		ORDER BY m.item_name
+		LIMIT #{size} OFFSET #{offset}
+	</select>
+
+	<select id="countSnapshots" resultType="int">
+		SELECT COUNT(*) FROM medications
+		WHERE item_name LIKE CONCAT('%', #{itemName}, '%')
+	</select>
+
+	<insert id="insertUserMedication">
+		INSERT INTO user_medications
+		  (user_id, medication_id, dosage, dose_time, memo, start_date, end_date, interval_days, dose_times, is_favorite)
+		VALUES
+		  (#{userId}, #{medicationId}, #{dosage}, #{doseTime}, #{memo},
+		   #{startDate}, #{endDate}, #{intervalDays}, #{doseTimesJson}, COALESCE(#{favorite}, 0))
+		ON DUPLICATE KEY UPDATE
+		  dosage        = VALUES(dosage),
+		  dose_time     = VALUES(dose_time),
+		  memo          = VALUES(memo),
+		  is_favorite   = CASE WHEN #{favorite} IS NULL THEN is_favorite ELSE VALUES(is_favorite) END,
+		  start_date    = CASE
+		                    WHEN VALUES(start_date) IS NULL
+		                     AND VALUES(interval_days) IS NULL
+		                     AND VALUES(dose_times) IS NULL THEN start_date
+		                    ELSE VALUES(start_date)
+		                  END,
+		  end_date      = CASE
+		                    WHEN VALUES(start_date) IS NULL
+		                     AND VALUES(interval_days) IS NULL
+		                     AND VALUES(dose_times) IS NULL THEN end_date
+		                    ELSE VALUES(end_date)
+		                  END,
+		  interval_days = CASE
+		                    WHEN VALUES(start_date) IS NULL
+		                     AND VALUES(interval_days) IS NULL
+		                     AND VALUES(dose_times) IS NULL THEN interval_days
+		                    ELSE VALUES(interval_days)
+		                  END,
+		  dose_times    = CASE
+		                    WHEN VALUES(start_date) IS NULL
+		                     AND VALUES(interval_days) IS NULL
+		                     AND VALUES(dose_times) IS NULL THEN dose_times
+		                    ELSE VALUES(dose_times)
+		                  END
+	</insert>
+
+	<select id="findUserMedications" resultType="com.medimeal.backend.domain.medication.dto.UserMedicationRow">
+		SELECT um.id AS user_medication_id,
+		       m.id AS medication_id,
+		       m.entp_name, m.item_name, m.item_seq, m.efcy_qesitm, m.use_method_qesitm,
+		       m.atpn_warn_qesitm, m.atpn_qesitm, m.intrc_qesitm, m.se_qesitm,
+		       m.deposit_method_qesitm, m.item_image, m.open_de, m.update_de, m.source,
+		       um.dosage, um.dose_time, um.memo,
+		       um.start_date, um.end_date, um.interval_days,
+		       CAST(um.dose_times AS CHAR) AS dose_times_json,
+		       um.is_favorite
+		FROM user_medications um
+		JOIN medications m ON m.id = um.medication_id
+		WHERE um.user_id = #{userId}
+		ORDER BY um.created_at DESC, um.id DESC
+	</select>
+
+	<select id="findScheduleCandidates" resultType="com.medimeal.backend.domain.medication.dto.UserMedicationRow">
+		SELECT um.id AS user_medication_id,
+		       m.id AS medication_id,
+		       m.entp_name, m.item_name, m.item_seq, m.efcy_qesitm, m.use_method_qesitm,
+		       m.atpn_warn_qesitm, m.atpn_qesitm, m.intrc_qesitm, m.se_qesitm,
+		       m.deposit_method_qesitm, m.item_image, m.open_de, m.update_de, m.source,
+		       um.dosage, um.dose_time, um.memo,
+		       um.start_date, um.end_date, um.interval_days,
+		       CAST(um.dose_times AS CHAR) AS dose_times_json,
+		       um.is_favorite
+		FROM user_medications um
+		JOIN medications m ON m.id = um.medication_id
+		WHERE um.user_id = #{userId}
+		  AND um.start_date IS NOT NULL
+		  AND um.interval_days IS NOT NULL
+		  AND um.interval_days > 0
+		  AND um.dose_times IS NOT NULL
+		  AND um.start_date &lt;= #{monthEnd}
+		  AND (um.end_date IS NULL OR um.end_date &gt;= #{monthStart})
+		ORDER BY um.start_date, m.item_name
+	</select>
+
+	<update id="updateMedicationSchedule">
+		UPDATE user_medications
+		SET start_date = #{startDate},
+		    end_date = #{endDate},
+		    interval_days = #{intervalDays},
+		    dose_times = #{doseTimesJson},
+		    dosage = #{dosage},
+		    memo = #{memo}
+		WHERE id = #{userMedicationId} AND user_id = #{userId}
+	</update>
+
+	<update id="clearMedicationSchedule">
+		UPDATE user_medications
+		SET start_date = NULL,
+		    end_date = NULL,
+		    interval_days = NULL,
+		    dose_times = NULL
+		WHERE id = #{userMedicationId} AND user_id = #{userId}
+	</update>
+
+	<update id="clearUserMedicationFavorite">
+		UPDATE user_medications
+		SET is_favorite = 0
+		WHERE id = #{userMedicationId} AND user_id = #{userId}
+	</update>
+
+	<delete id="deleteUserMedicationIfUnused">
+		DELETE FROM user_medications
+		WHERE id = #{userMedicationId} AND user_id = #{userId}
+		  AND is_favorite = 0
+		  AND start_date IS NULL
+		  AND interval_days IS NULL
+		  AND dose_times IS NULL
+	</delete>
+
+</mapper>

@@ -1,0 +1,22 @@
+# Copy this file to application-local.properties and fill in local-only secrets.
+# application-local.properties is ignored by Git.
+
+kakao.client-id=
+kakao.client-secret=
+
+naver.client-id=
+naver.client-secret=
+
+google.client-id=
+google.client-secret=
+
+spring.mail.username=
+spring.mail.password=
+
+medimeal.chat.api-key=
+spring.ai.openai.api-key=
+spring.ai.openai.chat.options.model=gpt-5-nano
+spring.ai.openai.chat.options.reasoning-effort=minimal
+
+medication.api.service-key=
+food.api.service-key=
